@@ -12,7 +12,6 @@ on:
       - "Form e2e integration tests on ubuntu.com"
       - "a11y check on ubuntu.com"
     types: [completed]
-    branches: [main]
   schedule: weekly on monday
   workflow_dispatch:
   roles: [admin, maintainer, write]
@@ -62,7 +61,9 @@ improve flaky tests (Playwright, Jest, Python unittest/VCR, a11y, forms).
 ## Inputs
 
 - Trigger: `${{ github.event_name }}`.
-- If triggered by a failed workflow run, start with run
+- For `workflow_run` events, process the run only if its branch is `main` or
+  it is associated with a pull request. Otherwise, ignore it.
+- If triggered by an eligible workflow run, start with run
   `${{ github.event.workflow_run.id }}`.
 - Otherwise (schedule or manual), review failed runs of the test workflows on
   `main` and on recent PRs from the last 14 days.
