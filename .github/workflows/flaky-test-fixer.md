@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
   roles: [admin, maintainer, write]
 
-if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'failure'
+if: github.event_name != 'workflow_run' || contains(fromJSON('["failure", "timed_out"]'), github.event.workflow_run.conclusion)
 
 concurrency:
   group: flaky-test-fixer
