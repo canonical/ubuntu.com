@@ -48,6 +48,7 @@ from webapp.certified.views import certified_routes
 from webapp.constants import CACHE_TTL
 from webapp.handlers import init_handlers
 from webapp.login import login_handler, logout, user_info
+from webapp.trailing_slash import use_permanent_trailing_slash_redirect
 from webapp.decorators import login_required
 from webapp.security.views import (
     cve,
@@ -196,6 +197,8 @@ app = FlaskBase(
     template_500="500.html",
     static_folder="../static",
 )
+
+use_permanent_trailing_slash_redirect(app)
 
 
 # Markdown endpoint for LLM/crawler optimization
