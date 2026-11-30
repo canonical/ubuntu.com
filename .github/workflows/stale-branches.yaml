@@ -10,7 +10,8 @@ name: Clean up stale branches
 # edit on one of its open or closed PRs.
 # Never touches the default branch, protected branches, bot branches,
 # branches used as the base of an open PR, or branches named in a workflow.
-# Branches and PRs that get new commits while the job runs are left alone.
+# Branches and PRs that get new commits while the job runs are left alone,
+# as are branches whose PR activity GitHub fails to return.
 # Every deleted branch is listed in the job summary with its last commit
 # SHA so it can be restored.
 
@@ -155,16 +156,39 @@ jobs:
             let repositoryId = null;
             let cursor = null;
             do {
-              const { repository } = await github.graphql(query, {
-                owner,
-                repo,
-                base: defaultBranch,
-                label: CLOSED_LABEL,
-                cursor,
-                headers: { "X-Github-Next-Global-ID": "1" },
-              });
+              let data;
+              try {
+                data = await github.graphql(query, {
+                  owner,
+                  repo,
+                  base: defaultBranch,
+                  label: CLOSED_LABEL,
+                  cursor,
+                  headers: { "X-Github-Next-Global-ID": "1" },
+                });
+              } catch (error) {
+                // GitHub can fail to load part of a branch, such as one
+                // PR review, and still return the rest of the page.
+                // Those branches are left out, as their activity is
+                // unknown.
+                const paths = (error.errors ?? []).map((e) => e.path ?? []);
+                const nodes = error.data?.repository?.refs?.nodes;
+                if (!nodes || !paths.every((p) => Number.isInteger(p[3]))) {
+                  throw error;
+                }
+                for (const path of paths) {
+                  const name = nodes[path[3]]?.name ?? `branch ${path[3]}`;
+                  core.warning(
+                    `Skipping ${name}: could not load ` +
+                      `${path.slice(4).join(".")} (${error.message})`,
+                  );
+                }
+                for (const path of paths) nodes[path[3]] = null;
+                data = error.data;
+              }
+              const { repository } = data;
               repositoryId = repository.id;
-              branches.push(...repository.refs.nodes);
+              branches.push(...repository.refs.nodes.filter(Boolean));
               const { hasNextPage, endCursor } = repository.refs.pageInfo;
               cursor = hasNextPage ? endCursor : null;
             } while (cursor);
@@ -172,6 +196,15 @@ jobs:
             const deleted = [];
             const closed = [];
             const failed = [];
+
+            // The commit a branch points at now, or null if it's gone.
+            const headSha = async (name) => {
+              const path = name.split("/").map(encodeURIComponent).join("/");
+              const { data: ref } = await github
+                .request(`GET /repos/${owner}/${repo}/git/ref/heads/${path}`)
+                .catch(() => ({ data: null }));
+              return ref?.object.sha ?? null;
+            };
 
             let labelReady = false;
             const ensureLabel = async () => {
@@ -230,17 +263,30 @@ jobs:
                   try {
                     // Skip the PR if its branch got new commits during
                     // this run.
-                    const { data: current } = await github.rest.pulls.get({
-                      owner,
-                      repo,
-                      pull_number: pr.number,
-                    });
-                    if (current.head.sha !== branch.target.oid) {
+                    if ((await headSha(name)) !== branch.target.oid) {
                       core.info(`Skipping #${pr.number}: new commits`);
                       continue;
                     }
                     core.info(`Closing #${pr.number} (${name}, ${age} days)`);
                     if (!dryRun) {
+                      await github.rest.pulls.update({
+                        owner,
+                        repo,
+                        pull_number: pr.number,
+                        state: "closed",
+                      });
+                      // A push can still land between the check above and
+                      // the close. Reopen the PR if one did.
+                      if ((await headSha(name)) !== branch.target.oid) {
+                        await github.rest.pulls.update({
+                          owner,
+                          repo,
+                          pull_number: pr.number,
+                          state: "open",
+                        });
+                        core.info(`Reopened #${pr.number}: new commits`);
+                        continue;
+                      }
                       await ensureLabel();
                       await github.rest.issues.addLabels({
                         owner,
@@ -253,12 +299,6 @@ jobs:
                         repo,
                         issue_number: pr.number,
                         body: COMMENT,
-                      });
-                      await github.rest.pulls.update({
-                        owner,
-                        repo,
-                        pull_number: pr.number,
-                        state: "closed",
                       });
                     }
                     closed.push({ pr: pr.number, name, lastCommit });
@@ -310,11 +350,8 @@ jobs:
                   reason,
                 });
               } catch (error) {
-                const path = name.split("/").map(encodeURIComponent).join("/");
-                const { data: ref } = await github
-                  .request(`GET /repos/${owner}/${repo}/git/ref/heads/${path}`)
-                  .catch(() => ({ data: null }));
-                if (ref && ref.object.sha !== branch.target.oid) {
+                const sha = await headSha(name);
+                if (sha && sha !== branch.target.oid) {
                   core.info(`Skipping ${name}: new commits`);
                 } else {
                   failed.push(`${name}: ${error.message}`);
