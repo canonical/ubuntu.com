@@ -32,3 +32,32 @@ class TestTrailingSlashRedirect(unittest.TestCase):
         response = self.client.get("/")
 
         self.assertNotIn(response.status_code, (301, 302))
+
+    def test_usn_ids_of_any_length_redirect_permanently(self):
+        for notice_id in ("1-1", "127-1", "436-2", "3717-1", "12345-10"):
+            for suffix in ("", "/"):
+                path = f"/security/notices/{notice_id}{suffix}"
+                with self.subTest(path=path):
+                    response = self.client.get(path)
+                    location = response.headers["Location"]
+
+                    if suffix:
+                        # The slash is stripped first, then the USN rule
+                        self.assertEqual(response.status_code, 301)
+                        self.assertEqual(
+                            location, f"/security/notices/{notice_id}"
+                        )
+                        response = self.client.get(location)
+                        location = response.headers["Location"]
+
+                    self.assertEqual(response.status_code, 301)
+                    self.assertEqual(
+                        location, f"/security/notices/USN-{notice_id}"
+                    )
+
+    def test_legacy_usn_prefix_path_still_redirects(self):
+        response = self.client.get("/security/notices/usn/USN-127-1")
+
+        self.assertEqual(
+            response.headers["Location"], "/security/notices/USN-127-1"
+        )
