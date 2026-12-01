@@ -1,7 +1,9 @@
 # ===========================================
 # ubuntu.com robots.txt
 # Strategy: 
-#   - Block private/transactional/search paths for all.
+#   - Block private/transactional paths and docs search for all.
+#   - /search is not disallowed: it is served with X-Robots-Tag: noindex,
+#     which crawlers can only see if they may fetch it.
 #   - Group major AI Retrieval & Crawling bots to optimize crawl budget.
 #   - Allow high-value product/doc paths; block noise.
 # ===========================================
@@ -10,8 +12,6 @@
 # DEFAULT RULES — all crawlers
 # ===========================================
 User-Agent: *
-Disallow: /search
-Disallow: /search*
 Disallow: /*/search*
 Allow: /certified/search
 Disallow: /account
@@ -129,8 +129,6 @@ Allow: /cpu-compatibility
 Allow: /what-is-enterprise-linux
 
 # Block "Noise" (Forms, fragments, and archives that exhaust context windows)
-Disallow: /search
-Disallow: /search*
 Disallow: /*/search*
 Allow: /certified/search
 Disallow: /account

@@ -7,6 +7,19 @@
 {% endblock meta_description %}
 
 {% block head_extra %}
+  <script nonce="{{ csp_nonce }}" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://ubuntu.com/#website",
+      "name": "Ubuntu",
+      "alternateName": "Ubuntu Linux",
+      "url": "https://ubuntu.com/",
+      "publisher": {
+        "@id": "https://ubuntu.com/#organization"
+      }
+    }
+  </script>
 {% endblock %}
 
 {% block body_class %}{{ super() }} p-homepage{% endblock %}
