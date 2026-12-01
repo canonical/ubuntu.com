@@ -1,0 +1,35 @@
+name: issue triage QA
+
+# Temporary: dry-runs issue-triage.yaml against test issues for PR QA.
+# Delete before merging.
+
+on:
+    pull_request:
+        paths:
+            - .github/workflows/issue-triage.yaml
+            - .github/workflows/issue-triage-qa.yaml
+            - .github/skills/issue-triage/SKILL.md
+            - .github/issue-triage/**
+
+permissions: {}
+
+jobs:
+    triage:
+        name: "Triage #${{ matrix.issue }}"
+        # Secrets aren't available to fork PRs.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        strategy:
+            fail-fast: false
+            matrix:
+                # Expected verdicts: valid, needs_info, invalid, spam
+                issue: [17103, 17104, 17105, 17106]
+        permissions:
+            contents: read
+            issues: read
+        uses: ./.github/workflows/issue-triage.yaml
+        with:
+            issue_number: ${{ matrix.issue }}
+            dry_run: true
+        secrets:
+            ISSUE_TRIAGE_APP_ID: ${{ secrets.ISSUE_TRIAGE_APP_ID }}
+            ISSUE_TRIAGE_APP_PRIVATE_KEY: ${{ secrets.ISSUE_TRIAGE_APP_PRIVATE_KEY }}
