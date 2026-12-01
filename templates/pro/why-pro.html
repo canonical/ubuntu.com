@@ -34,6 +34,15 @@
     .p-pro-cloud-partners .p-logo-section__logo {
       height: auto;
     }
+
+    .p-pro-customer-stories .p-tabs__list {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+
+    .p-pro-customer-stories .p-tabs__item:last-child {
+      margin-right: 0;
+    }
   </style>
 {% endblock head_extra %}
 
@@ -283,7 +292,8 @@
         ] %}
 
     {{ vf_tab_section(title={"text": "Organizations building<br />with Ubuntu Pro"},
-        tabs=customer_stories) }}
+        tabs=customer_stories,
+        attrs={"class": "p-pro-customer-stories"}) }}
 
     {% set resources = [
       {
