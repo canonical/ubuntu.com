@@ -1232,7 +1232,6 @@ security/notices/releases(/.*)?/?: /security/notices
 security/notices/usn/atom.xml: /security/notices/atom.xml
 security/notices/usn/rss.xml: /security/notices/rss.xml
 security/notices/usn/(usn-|USN-)(?P<usn_id>.*)/?: /security/notices/USN-{usn_id}
-security/notices/(usn/)?(?P<usn_id>[\d]{4}-[\d]{1,2})/?: /security/notices/USN-{usn_id}
 
 # Fix search results https://github.com/canonical/ubuntu.com/issues/12510
 pricing/desktops: "/pricing/desktop"
