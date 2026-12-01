@@ -19,6 +19,7 @@ from webapp.constants import (
     CSP_REPORT_PATH,
     NONCED_DIRECTIVES,
 )
+from webapp.seo import canonical_url
 from webapp.context import (
     current_year,
     date_has_passed,
@@ -494,6 +495,10 @@ def init_handlers(app):
             "image": image_template,
             "get_countries_list": get_countries_list,
         }
+
+    @app.context_processor
+    def inject_canonical_url():
+        return {"canonical_href": canonical_url}
 
     @app.before_request
     def set_csp_nonce():
