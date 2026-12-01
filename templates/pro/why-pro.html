@@ -178,127 +178,153 @@
     </section>
 
     {% set stack_items = [
-      {"type": "description", "item": {"type": "text", "content": "Ubuntu Pro covers every layer your workloads depend on, under one subscription and one security process."}},
-      {"type": "description", "item": {"type": "text", "content": "Canonical-maintained solutions for your full open source stack:"}},
-      {"type": "list", "item": {"list_items": [
-      {"list_item_type": "bullet", "content": "<strong>Kernel:</strong> High and critical kernel vulnerabilities are patched in memory with Livepatch, so reboots wait for your maintenance window."},
-      {"list_item_type": "bullet", "content": "<strong>Ubuntu repositories:</strong> Security fixes for packages in both Main and Universe, backported to the release you run."},
-      {"list_item_type": "bullet", "content": "<strong>Applications:</strong> Data platforms, observability, AI/ML and infrastructure software, including PostgreSQL, Redis, Kafka, and many more."},
-      {"list_item_type": "bullet", "content": "<strong>Toolchains:</strong> Python, Go, Rust, C/C++ and GCC, so the compilers and runtimes your builds depend on stay patched too."}
-      ]}},
-      {"type": "cta-block", "item": {"link": {"content_html": "Discover what Ubuntu Pro covers &rsaquo;", "attrs": {"href": "/pro/coverage"}}}}
-      ] %}
+      {
+        "type": "description",
+        "item": {
+          "type": "text",
+          "content": "Ubuntu Pro covers every layer your workloads depend on, under one subscription and one security process."
+        }
+      },
+      {
+        "type": "description",
+        "item": {
+          "type": "text",
+          "content": "Canonical-maintained solutions for your full open source stack:"
+        }
+      },
+      {
+        "type": "list",
+        "item": {
+          "list_items": [
+            {
+              "list_item_type": "bullet",
+              "content": "<strong>Kernel:</strong> High and critical kernel vulnerabilities are patched in memory with Livepatch, so reboots wait for your maintenance window."
+            },
+            {
+              "list_item_type": "bullet",
+              "content": "<strong>Ubuntu repositories:</strong> Security fixes for packages in both Main and Universe, backported to the release you run."
+            },
+            {
+              "list_item_type": "bullet",
+              "content": "<strong>Applications:</strong> Data platforms, observability, AI/ML and infrastructure software, including PostgreSQL, Redis, Kafka, and many more."
+            },
+            {
+              "list_item_type": "bullet",
+              "content": "<strong>Toolchains:</strong> Python, Go, Rust, C/C++ and GCC, so the compilers and runtimes your builds depend on stay patched too."
+            }
+          ]
+        }
+      },
+      {
+        "type": "cta-block",
+        "item": {
+          "link": {
+            "content_html": "Discover what Ubuntu Pro covers &rsaquo;",
+            "attrs": {
+              "href": "/pro/coverage"
+            }
+          }
+        }
+      }
+    ] %}
     {{ vf_basic_section(title={"text": "Confidence for the whole stack"}, items=stack_items) }}
 
     {% set customer_stories = [
-      {
-        "name": "PhonePe",
-        "slug": "phonepe",
-        "logo_url": "https://assets.ubuntu.com/v1/05df4f9f-phonepe_logo.png",
-        "logo_width": 411,
-        "logo_height": 312,
-        "title": "Standardize on Ubuntu",
-        "description": "How India's largest digital payments company streamlines PCI-DSS compliance for Linux and open source with Ubuntu Pro.",
-        "link_text": "PhonePe simplifies fintech compliance with Ubuntu Pro",
-        "url": "https://canonical.com/case-study/phonepe"
-      },
-      {
-        "name": "LaunchDarkly",
-        "slug": "launchdarkly",
-        "logo_url": "https://assets.ubuntu.com/v1/af4fd5ec-launchdarkly_logo.png",
-        "logo_width": 649,
-        "logo_height": 312,
-        "title": "Build on a foundation for compliance",
-        "description": "LaunchDarkly becomes the first FedRAMP-authorized feature management platform thanks to Ubuntu Pro.",
-        "link_text": "Read the LaunchDarkly case study",
-        "url": "https://assets.ubuntu.com/v1/b97b2df6-AWS%20LaunchDarkly%20Case%20Study%20v3%203.6.2024.pdf"
-      },
-      {
-        "name": "Airlock Digital",
-        "slug": "airlock-digital",
-        "logo_url": "https://assets.ubuntu.com/v1/a712a524-airlock_digital_logo.png",
-        "logo_width": 309,
-        "logo_height": 312,
-        "title": "Improve operational performance on Azure",
-        "description": "Airlock Digital boosts operational performance on Azure by 30% by migrating to Ubuntu Pro.",
-        "link_text": "Read the Airlock Digital case study",
-        "url": "https://canonical.com/case-study/airlock-digital-ubuntu-pro-azure-case-study"
-      },
-      {
-        "name": "Caregility",
-        "slug": "caregility",
-        "logo_url": "https://assets.ubuntu.com/v1/d002d4aa-caregility_logo.png",
-        "logo_width": 536,
-        "logo_height": 312,
-        "title": "Support innovation in healthcare",
-        "description": "Explore how Caregility uses Ubuntu Pro for its healthcare solutions.",
-        "link_text": "Read the Caregility case study",
-        "url": "https://canonical.com/case-study/caregility"
-      },
-      {
-        "name": "Grundium",
-        "slug": "grundium",
-        "logo_url": "https://assets.ubuntu.com/v1/040667a7-Grundium-logo-black%201.png",
-        "logo_width": 753,
-        "logo_height": 146,
-        "title": "Protect critical healthcare systems",
-        "description": "Grundium secures critical systems and improves health outcomes with Ubuntu Pro for Devices.",
-        "link_text": "Read the Grundium case study",
-        "url": "https://canonical.com/case-study/grundium-ubuntu-pro-for-devices"
-      }
-    ] %}
-    {% set customer_tabs = [] %}
-    {% for customer in customer_stories %}
-      {% set story_content %}
-        <h3>{{ customer.title }}</h3>
-        <p>{{ customer.description }}</p>
-      {% endset %}
-      {% set _ = customer_tabs.append({
-              "tab_html": customer.name,
-              "type": "basic-section",
-              "item": {"items": [
-                {"type": "logo-block", "item": {"logos": [{"attrs": image(url=customer.logo_url, alt=customer.name, width=customer.logo_width, height=customer.logo_height, hi_def=true, output_mode="attrs") }]}},
-                {"type": "description", "padding": "none", "item": {"type": "html", "content": story_content}},
-                {"type": "cta-block", "item": {"link": {"content_html": customer.link_text ~ " &rsaquo;", "attrs": {"href": customer.url}}}}
-              ]}
-            }) %}
-    {% endfor %}
+          {
+            "tab_html": "PhonePe",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/05df4f9f-phonepe_logo.png", alt="PhonePe", width=411, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Standardize on Ubuntu</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "How India's largest digital payments company streamlines PCI-DSS compliance for Linux and open source with Ubuntu Pro."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "PhonePe simplifies fintech compliance with Ubuntu Pro &rsaquo;", "attrs": {"href": "https://canonical.com/case-study/phonepe"}}}}
+            ]}
+          },
+          {
+            "tab_html": "LaunchDarkly",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/af4fd5ec-launchdarkly_logo.png", alt="LaunchDarkly", width=649, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Build on a foundation for compliance</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "LaunchDarkly becomes the first FedRAMP-authorized feature management platform thanks to Ubuntu Pro."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "Read the LaunchDarkly case study &rsaquo;", "attrs": {"href": "https://assets.ubuntu.com/v1/b97b2df6-AWS%20LaunchDarkly%20Case%20Study%20v3%203.6.2024.pdf"}}}}
+            ]}
+          },
+          {
+            "tab_html": "Airlock Digital",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/a712a524-airlock_digital_logo.png", alt="Airlock Digital", width=309, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Improve operational performance on Azure</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "Airlock Digital boosts operational performance on Azure by 30% by migrating to Ubuntu Pro."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "Read the Airlock Digital case study &rsaquo;", "attrs": {"href": "https://canonical.com/case-study/airlock-digital-ubuntu-pro-azure-case-study"}}}}
+            ]}
+          },
+          {
+            "tab_html": "Caregility",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/d002d4aa-caregility_logo.png", alt="Caregility", width=536, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Support innovation in healthcare</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "Explore how Caregility uses Ubuntu Pro for its healthcare solutions."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "Read the Caregility case study &rsaquo;", "attrs": {"href": "https://canonical.com/case-study/caregility"}}}}
+            ]}
+          },
+          {
+            "tab_html": "Grundium",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/76a67d40-grundium_logo.png", alt="Grundium", width=533, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Protect critical healthcare systems</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "Grundium secures critical systems and improves health outcomes with Ubuntu Pro for Devices."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "Read the Grundium case study &rsaquo;", "attrs": {"href": "https://canonical.com/case-study/grundium-ubuntu-pro-for-devices"}}}}
+            ]}
+          }
+        ] %}
+
     {{ vf_tab_section(title={"text": "Organizations building<br />with Ubuntu Pro"},
-        tabs=customer_tabs) }}
+        tabs=customer_stories) }}
 
     {% set resources = [
       {
         "slug": "new-edge-archive",
         "title": "New Edge archive offers opt-in AI-driven security remediation and backports",
-        "url": "https://canonical.com/blog/new-edge-archive-offers-opt-in-ai-driven-security-remediation-and-backports"
+        "url": "https://canonical.com/blog/new-edge-archive-offers-opt-in-ai-driven-security-remediation-and-backports",
+        "image": "/wp-content/uploads/4624/surge.png"
       },
       {
         "slug": "scanner-report",
         "title": "The “scanner report has to be green” trap",
-        "url": "/blog/stability-backports-and-hidden-risks-of-the-bleeding-edge"
+        "url": "/blog/stability-backports-and-hidden-risks-of-the-bleeding-edge",
+        "image": "/wp-content/uploads/9c42/blog-cover-1.png"
       },
       {
         "slug": "beyond-myths",
         "title": "Beyond Myths: responding to a new threat landscape",
-        "url": "/blog/responding-to-a-new-threat-landscape"
+        "url": "/blog/responding-to-a-new-threat-landscape",
+        "image": "/wp-content/uploads/5cf0/mythos.png"
       },
       {
         "slug": "kernel-release-strategy",
         "title": "Accelerating delivery of CVE fixes with a new Kernel release strategy",
-        "url": "https://canonical.com/blog/accelerating-delivery-of-cve-fixes-with-a-new-kernel-release-strategy"
+        "url": "https://canonical.com/blog/accelerating-delivery-of-cve-fixes-with-a-new-kernel-release-strategy",
+        "image": "/wp-content/uploads/474d/CVE-blog1.png"
       }
     ] %}
     {% set resource_items = [] %}
     {% for resource in resources %}
-      {% set image_space %}
-        <div class="p-image-container--16-9"
-             data-image-slot="{{ resource.slug }}"
-             aria-hidden="true"></div>
+      {% set image_html %}
+        {{ image(url="https://ubuntu.com" ~ resource.image,
+                alt="",
+                width=1280,
+                height=720,
+                hi_def=true,
+                attrs={"class": "p-image-container__image"}) | safe }}
       {% endset %}
       {% set _ = resource_items.append({
               "title_text": resource.title,
               "title_link_attrs": {"href": resource.url},
-              "image_html": image_space
+              "image_html": image_html
             }) %}
     {% endfor %}
     <section class="p-section" aria-labelledby="threat-landscape">
@@ -367,14 +393,14 @@
     {% endcall %}
 
     {% set cloud_section_items = [
-      {"type": "description", "item": {"type": "text", "content": "Available on AWS, Azure, Google Cloud, and on-prem. No separate licensing step, no migration required."}},
-      {"type": "logo-block", "item": {"logos": [
-        {"attrs": image(url="https://assets.ubuntu.com/v1/a08be152-partner-aws.png", alt="Amazon Web Services", width=287, height=288, hi_def=true, attrs={"style": "width: 50px;"}, output_mode="attrs")},
-        {"attrs": image(url="https://assets.ubuntu.com/v1/210f44e4-microsoft-azure-new-logo.png", alt="Microsoft Azure", width=252, height=288, hi_def=true, attrs={"style": "width: 90px;"}, output_mode="attrs")},
-        {"attrs": image(url="https://assets.ubuntu.com/v1/3c4b936f-partner-google-cloud.png", alt="Google Cloud", width=287, height=288, hi_def=true, attrs={"style": "width: 123px;"}, output_mode="attrs")},
-        {"attrs": image(url="https://assets.ubuntu.com/v1/e2fa868e-vmware_logo.png", alt="VMware", width=852, height=170, hi_def=true, attrs={"style": "width: 107px;"}, output_mode="attrs")}
-      ]}}
-    ] %}
+          {"type": "description", "item": {"type": "text", "content": "Available on AWS, Azure, Google Cloud, and on-prem. No separate licensing step, no migration required."}},
+          {"type": "logo-block", "item": {"logos": [
+            {"attrs": image(url="https://assets.ubuntu.com/v1/a08be152-partner-aws.png", alt="Amazon Web Services", width=287, height=288, hi_def=true, attrs={"style": "width: 50px;"}, output_mode="attrs")},
+            {"attrs": image(url="https://assets.ubuntu.com/v1/210f44e4-microsoft-azure-new-logo.png", alt="Microsoft Azure", width=252, height=288, hi_def=true, attrs={"style": "width: 90px;"}, output_mode="attrs")},
+            {"attrs": image(url="https://assets.ubuntu.com/v1/3c4b936f-partner-google-cloud.png", alt="Google Cloud", width=287, height=288, hi_def=true, attrs={"style": "width: 123px;"}, output_mode="attrs")},
+            {"attrs": image(url="https://assets.ubuntu.com/v1/e2fa868e-vmware_logo.png", alt="VMware", width=852, height=170, hi_def=true, attrs={"style": "width: 107px;"}, output_mode="attrs")}
+          ]}}
+        ] %}
     {{ vf_basic_section(title={"text": "Ubuntu Pro, wherever you<br />already run Ubuntu"}, attrs={"class": "p-pro-cloud-partners"}, items=cloud_section_items) }}
 
     {% call(slot) vf_cta_section(
