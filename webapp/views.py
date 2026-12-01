@@ -1313,7 +1313,9 @@ def marketo_submit():
     enrichment_fields["original_form_id"] = original_form_id
 
     # Only attach UTM values when the user has consented to
-    # non-essential cookies (functionality, performance, or all)
+    # functionality or performance cookies, alone or combined with other
+    # groups (e.g. "performance.advertising"), or to all cookies.
+    # Advertising consent alone isn't enough.
     # Check consent values from cross-domain form submissions
     cookie_consent = (
         flask.request.cookies.get("_cookies_accepted")
@@ -1321,11 +1323,11 @@ def marketo_submit():
         or "unset"
     )
     form_fields.pop("_cookies_accepted", None)
-    non_essential_consent = cookie_consent in {
+    non_essential_consent = not {
         "functionality",
         "performance",
         "all",
-    }
+    }.isdisjoint(cookie_consent.split("."))
 
     utm_keys = {
         "utm_source",

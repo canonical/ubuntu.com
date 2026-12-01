@@ -566,6 +566,33 @@ class TestMarketoSubmit(unittest.TestCase):
         self.assertNotIn("_cookies_accepted", payload_fields)
         self.assertNotIn("_cookies_accepted", enrichment_fields)
 
+    def test_combined_consent_sends_hidden_utms(self):
+        """
+        Any combination that includes functionality or performance sends
+        UTMs.
+        """
+        for consent in (
+            "functionality.performance",
+            "functionality.advertising",
+            "performance.advertising",
+        ):
+            with self.subTest(consent=consent):
+                _, enrichment_fields = self._submit_cross_domain(
+                    {**self.HIDDEN_UTMS, "_cookies_accepted": consent}
+                )
+                self.assertEqual(
+                    enrichment_fields.get("utm_source"), "canonical-com"
+                )
+
+    def test_advertising_consent_alone_strips_hidden_utms(self):
+        """
+        Advertising consent on its own does not send UTMs.
+        """
+        payload_fields, enrichment_fields = self._submit_cross_domain(
+            {**self.HIDDEN_UTMS, "_cookies_accepted": "advertising"}
+        )
+        self._assert_no_utms(payload_fields, enrichment_fields)
+
     def test_cross_domain_without_consent_strips_hidden_utms(self):
         """
         Hidden utm_* inputs are not forwarded when no consent is supplied
