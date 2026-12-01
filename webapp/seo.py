@@ -59,6 +59,9 @@ NUMERIC_QUERY_PARAMS = frozenset(
     }
 )
 
+# Paths served with X-Robots-Tag: noindex.
+NOINDEX_PATHS = frozenset({"/search"})
+
 
 def canonical_url():
     """The request URL without its query string, plus allowlisted params.
