@@ -1,0 +1,251 @@
+// Ubuntu Pro pricing page: subscription plans, "What's covered" and
+// add-ons tables.
+
+// Height of the sticky header (global and secondary navigation), kept up to
+// date by pricing-sticky-tables.js
+$pricing-table-sticky-offset: var(--p-sticky-header-height, 5.5rem);
+$pricing-label-swap-duration: 240ms;
+
+@mixin ubuntu-p-pricing-table {
+  // Vanilla's tabs clip their overflow, which stops the sticky table headers
+  // in their panels from sticking to the viewport, and clips the tooltips
+  .p-pricing-tabs .p-tabs {
+    overflow: visible;
+  }
+
+  // Logos of different proportions on an even grid
+  .p-pricing-logos .p-logo-section {
+    .p-logo-section__items {
+      line-height: 6rem;
+    }
+
+    .p-logo-section__logo {
+      height: 6rem;
+      max-width: 10rem;
+      object-fit: contain;
+    }
+  }
+
+  // Information icon and its tooltip
+  .p-pricing-tooltip {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .p-pricing-tooltip .p-tooltip__message {
+    max-width: 16rem;
+    text-align: left;
+    white-space: normal;
+    width: max-content;
+  }
+
+  .p-pricing-tooltip__toggle {
+    background: none;
+    border: 0;
+    line-height: 1;
+    margin: 0;
+    padding: 0;
+
+    .p-icon--information {
+      margin: 0;
+    }
+  }
+
+  // Subscription plans
+  .p-pricing-plan__column-title {
+    align-items: center;
+    display: flex;
+    gap: $sph--x-small;
+    padding-bottom: $spv--small;
+    padding-top: $spv--small;
+
+    @media screen and (width < $threshold-4-6-col) {
+      justify-content: space-between;
+      padding: 0;
+    }
+  }
+
+  .p-pricing-plan__title {
+    font-weight: $font-weight-bold;
+  }
+
+  .grid-row.p-pricing-plan-layout {
+    @media screen and ($threshold-4-6-col <= width < $threshold-6-12-col) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      > [class*="grid-col"] {
+        grid-column: auto;
+      }
+
+      > .p-pricing-plan__footnote {
+        grid-column: 2 / span 2;
+      }
+    }
+  }
+
+  .grid-row.p-pricing-plan {
+    @media screen and (width < $threshold-4-6-col) {
+      border: 1px solid $colors--theme--border-default;
+      margin-bottom: $spv--large;
+      padding: $spv--small $sph--large;
+    }
+
+    @media screen and (width >= $threshold-6-12-col) {
+      min-height: 9.5rem;
+    }
+  }
+
+  // What's covered and add-ons: a sticky header above a table per category.
+  // The column widths of the header and the tables match.
+  .p-pricing-tables {
+    --p-pricing-feature-width: 34.5%;
+
+    &.p-pricing-tables--desktop {
+      --p-pricing-feature-width: 52%;
+    }
+  }
+
+  .p-pricing-header {
+    background: $colors--theme--background-default;
+    border-bottom: 1px solid $colors--theme--border-low-contrast;
+    display: grid;
+    font-weight: $font-weight-bold;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    grid-template-columns: var(--p-pricing-feature-width);
+    position: sticky;
+    top: $pricing-table-sticky-offset;
+    // Above the icons and tooltips of the rows scrolling under it
+    z-index: 3;
+  }
+
+  .p-pricing-header__cell {
+    padding: $spv--small $sph--x-large $spv--small 0;
+  }
+
+  .p-pricing-category {
+    margin-bottom: $spv--strip-regular;
+  }
+
+  .p-pricing-table__detail {
+    margin-bottom: 0;
+  }
+
+  .p-pricing-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-bottom: 0;
+    table-layout: fixed;
+
+    th,
+    td {
+      border-bottom: 1px solid $colors--theme--border-low-contrast;
+      font-weight: $font-weight-regular-text;
+      overflow: visible; // The tooltips overflow their cell
+      padding: $spv--small $sph--x-large $spv--small 0;
+      text-overflow: clip;
+    }
+
+    // The last row of a category has no divider
+    tr:last-child > * {
+      border-bottom: 0;
+    }
+
+    tbody tr {
+      border-top: 0;
+    }
+
+    .p-pricing-table__title th {
+      font-weight: $font-weight-bold;
+    }
+
+    .p-pricing-category[id],
+    .p-pricing-table__title {
+      scroll-margin-top: $pricing-table-sticky-offset;
+    }
+
+    .p-pricing-table__column--feature {
+      width: var(--p-pricing-feature-width);
+    }
+
+    .p-pricing-table__detail {
+      display: block;
+    }
+
+    .p-pricing-table__icon {
+      vertical-align: middle;
+    }
+  }
+
+  // Links below the table of a category, one per line. The next category
+  // follows after the spacing of the category.
+  .p-pricing-notes {
+    padding-bottom: 0;
+    padding-top: $spv--x-large;
+
+    p {
+      flex-basis: 100%;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  // The heading of the first column names the category scrolled under it.
+  // Swapped categories slide: the previous one up and out of the box, the
+  // new one in from below.
+  .p-pricing-table__label {
+    display: grid;
+    overflow: hidden;
+  }
+
+  .p-pricing-table__label-text {
+    grid-area: 1 / 1;
+
+    &.is-entering {
+      animation: pricing-label-in $pricing-label-swap-duration
+        cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    &.is-leaving {
+      animation: pricing-label-out $pricing-label-swap-duration
+        cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &.is-entering,
+      &.is-leaving {
+        animation: none;
+      }
+    }
+  }
+
+  // Keep the section navigation below the sticky header
+  .p-pricing-section .p-in-page-navigation {
+    max-height: calc(100vh - #{$pricing-table-sticky-offset} - #{$spv--small});
+    top: calc(#{$pricing-table-sticky-offset} + #{$spv--small});
+  }
+}
+
+@keyframes pricing-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pricing-label-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
