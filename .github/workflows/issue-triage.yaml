@@ -170,7 +170,7 @@ jobs:
       - name: Create GitHub App token
         if: steps.issue.outputs.skip == 'false'
         id: app-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         with:
           app-id: ${{ secrets.ISSUE_TRIAGE_APP_ID }}
           private-key: ${{ secrets.ISSUE_TRIAGE_APP_PRIVATE_KEY }}
@@ -178,7 +178,7 @@ jobs:
 
       - name: Setup Node.js
         if: steps.issue.outputs.skip == 'false'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
 
@@ -251,10 +251,11 @@ jobs:
             const VERDICTS = ['valid', 'needs_info', 'spam', 'invalid'];
             const MISSING = ['summary', 'steps_to_reproduce', 'expected_behavior', 'page_url'];
 
-            // Fail open: anything unexpected is treated as "valid".
+            // Anything unexpected is a parsing failure. Leave the verdict empty
+            // so the apply job is skipped and no write-capable token is minted.
             if (!result || !VERDICTS.includes(result.verdict)) {
               core.warning('Could not parse a verdict from the Copilot output; leaving the issue untouched.');
-              core.setOutput('verdict', 'valid');
+              core.setOutput('verdict', '');
               core.setOutput('confidence', '0');
               core.setOutput('missing', '');
               return;
@@ -262,8 +263,9 @@ jobs:
 
             // Non-finite values (NaN, "Infinity") count as no confidence.
             const rawConfidence = Number(result.confidence);
-            const confidence = Number.isFinite(rawConfidence)
-              ? Math.min(Math.max(rawConfidence, 0), 1)
+            const confidence = typeof result.confidence === 'number' &&
+              Number.isFinite(result.confidence)
+              ? Math.min(Math.max(result.confidence, 0), 1)
               : 0;
             const missing = Array.isArray(result.missing)
               ? [...new Set(result.missing.filter((m) => MISSING.includes(m)))]
@@ -298,7 +300,7 @@ jobs:
     steps:
       - name: Create GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         with:
           app-id: ${{ secrets.ISSUE_TRIAGE_APP_ID }}
           private-key: ${{ secrets.ISSUE_TRIAGE_APP_PRIVATE_KEY }}
