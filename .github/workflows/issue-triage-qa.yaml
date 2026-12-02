@@ -29,7 +29,7 @@ jobs:
         uses: ./.github/workflows/issue-triage.yaml
         with:
             issue_number: ${{ matrix.issue }}
-            dry_run: true
+            dry_run: false
         secrets:
             ISSUE_TRIAGE_APP_ID: ${{ secrets.ISSUE_TRIAGE_APP_ID }}
             ISSUE_TRIAGE_APP_PRIVATE_KEY: ${{ secrets.ISSUE_TRIAGE_APP_PRIVATE_KEY }}
