@@ -39,6 +39,11 @@ $pricing-label-swap-duration: 240ms;
     width: max-content;
   }
 
+  .p-pricing-tooltip.is-dismissed:is(:hover, :focus)
+    > .p-tooltip__message:first-of-type {
+    display: none;
+  }
+
   .p-pricing-tooltip__toggle {
     background: none;
     border: 0;
@@ -127,6 +132,11 @@ $pricing-label-swap-duration: 240ms;
     margin-bottom: $spv--strip-regular;
   }
 
+  .p-pricing-category[id],
+  .p-pricing-table__title {
+    scroll-margin-top: $pricing-table-sticky-offset;
+  }
+
   .p-pricing-table__detail {
     margin-bottom: 0;
   }
@@ -157,11 +167,6 @@ $pricing-label-swap-duration: 240ms;
 
     .p-pricing-table__title th {
       font-weight: $font-weight-bold;
-    }
-
-    .p-pricing-category[id],
-    .p-pricing-table__title {
-      scroll-margin-top: $pricing-table-sticky-offset;
     }
 
     .p-pricing-table__column--feature {

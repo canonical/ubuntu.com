@@ -217,11 +217,68 @@ function trackStickyHeader() {
   }
 }
 
+function dismissibleTooltips() {
+  const tooltips = document.querySelectorAll(".p-pricing-tooltip");
+  tooltips.forEach((tooltip) => {
+    const reset = () => {
+      if (document.activeElement !== tooltip && !tooltip.matches(":hover")) {
+        tooltip.classList.remove("is-dismissed");
+      }
+    };
+    tooltip.addEventListener("mouseleave", reset);
+    tooltip.addEventListener("blur", reset);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      tooltips.forEach((tooltip) => {
+        if (document.activeElement === tooltip || tooltip.matches(":hover")) {
+          tooltip.classList.add("is-dismissed");
+        }
+      });
+    }
+  });
+}
+
 function init() {
   trackStickyHeader();
+  dismissibleTooltips();
   const tables = Array.from(
     document.querySelectorAll("[data-sticky-tables]"),
   ).map((table) => new StickyTable(table));
+
+  const navigateToFragment = () => {
+    let id;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const target = document.getElementById(id);
+    if (
+      !target ||
+      !target.matches("[data-sticky-title], [data-sticky-marker]")
+    ) {
+      return;
+    }
+    const table = tables.find(({ container }) => container.contains(target));
+    if (!table) {
+      return;
+    }
+    const panel = target.closest('[role="tabpanel"]');
+    const tab =
+      panel && document.getElementById(panel.getAttribute("aria-labelledby"));
+    if (tab && panel.hidden) {
+      tab.click();
+    }
+    table.scrollTo(target);
+  };
+
+  window.addEventListener("hashchange", navigateToFragment);
+  if (document.readyState === "complete") {
+    navigateToFragment();
+  } else {
+    window.addEventListener("load", navigateToFragment, { once: true });
+  }
 
   let frame = 0;
   const schedule = () => {
