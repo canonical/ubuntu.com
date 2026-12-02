@@ -237,6 +237,7 @@ class TestHomepageRender(VCRTestCase):
                 "BT Group",
                 "ESA",
                 "LaunchDarkly",
+                "Mistral",
                 "OEDIV",
                 "PhonePe",
                 "SBI BITS",
