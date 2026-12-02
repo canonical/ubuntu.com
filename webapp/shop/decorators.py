@@ -41,10 +41,10 @@ SERVICES = {
         "short": "blender",
         "name": "Blender Support",
     },
-    "canonical-cube": {
-        "short": "cube",
-        "name": "Canonical CUBE",
-    },
+    # "canonical-cube": {
+    #     "short": "cube",
+    #     "name": "Canonical CUBE",
+    # },
 }
 
 MAINTENANCE_URLS = [
