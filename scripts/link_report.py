@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build the webbot /webhooks/dead-links payload from a check-links.sh report.
+"""Build the webbot /webhooks/dead-links payload from a check_links.py report.
 
 Usage:
     link_report.py REPORT.json [--room ROOM] [--run-url URL] [--dry-run]
         > payload.json
 
-REPORT.json is the file check-links.sh writes when LINK_REPORT_PATH is set.
+REPORT.json is the file check_links.py writes when LINK_REPORT_PATH is set.
 Each page that links to a broken URL is fetched to read its copydoc URL from
 the <meta name="copydoc"> tag.
 """
@@ -172,7 +172,7 @@ def default_run_url():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("report", help="JSON file from check-links.sh")
+    parser.add_argument("report", help="JSON file from check_links.py")
     parser.add_argument(
         "--room",
         default="web-alerts",

@@ -1,0 +1,14 @@
+{
+  "scope": "https://docs.openstack.org/charm-guide/latest/",
+  "rate_limit": 5,
+  "timeout": 20,
+  "ignore_fragments": true,
+  "accepted_status_codes": "200..300,401,403,500,502,503,504",
+  "exclude": [
+    "http://localhost:8001",
+    "https://groups\\.openstack\\.org",
+    "https://openstack\\.org/projects",
+    "\\.css",
+    "\\.js"
+  ]
+}

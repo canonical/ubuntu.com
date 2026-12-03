@@ -1,0 +1,18 @@
+{
+  "scope": "https://ubuntu.com/blog",
+  "rate_limit": 5,
+  "timeout": 20,
+  "ignore_fragments": true,
+  "accepted_status_codes": "200..300,401,403,503,504",
+  "exclude": [
+    "https://res\\.cloudinary\\.com",
+    "q_auto",
+    "fl_sanitize",
+    "c_fill",
+    "e_sharpen",
+    "w_[0-9]*",
+    "h_[0-9]*",
+    "https://ubuntu\\.com/.*sitemap.*\\.xml",
+    "https://www\\.amd\\.com/"
+  ]
+}
