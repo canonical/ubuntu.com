@@ -1,0 +1,21 @@
+{
+  "scope": "https://docs.openstack.org/project-deploy-guide/charm-deployment-guide/latest/",
+  "rate_limit": 5,
+  "timeout": 20,
+  "ignore_fragments": true,
+  "accepted_status_codes": "200..300,401,403,500,502,503,504",
+  "exclude": [
+    "http://localhost",
+    "https://www\\.openstack\\.org/projects",
+    "https://openstack\\.org/projects",
+    "https://groups\\.openstack\\.org",
+    "\\.css"
+  ],
+  "ignore_errors": [
+    "connection reset",
+    "closed connection",
+    "broken pipe",
+    "\\bEOF\\b",
+    "fasthttp: timeout"
+  ]
+}
