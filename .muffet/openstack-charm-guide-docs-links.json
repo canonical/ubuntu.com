@@ -10,5 +10,12 @@
     "https://openstack\\.org/projects",
     "\\.css",
     "\\.js"
+  ],
+  "ignore_errors": [
+    "connection reset",
+    "closed connection",
+    "broken pipe",
+    "\\bEOF\\b",
+    "fasthttp: timeout"
   ]
 }

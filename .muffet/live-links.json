@@ -27,5 +27,12 @@
     "https://lenovopress\\.lenovo\\.com/",
     "https://www\\.xilinx\\.com/applications/",
     "https://www\\.amd\\.com/"
+  ],
+  "ignore_errors": [
+    "connection reset",
+    "closed connection",
+    "broken pipe",
+    "\\bEOF\\b",
+    "fasthttp: timeout"
   ]
 }

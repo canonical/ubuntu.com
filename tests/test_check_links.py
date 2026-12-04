@@ -225,6 +225,56 @@ class TestCrawlToDepth(MuffetTestCase):
         self.assertEqual(status, 0)
         self.assertNotIn("Skipping", self.output)
 
+    def test_child_page_that_fails_is_tried_again(self):
+        status = self.run_check(
+            {"depth": 2},
+            [
+                result([page(ROOT, ok=[f"{ROOT}/a"])]),
+                result(None, returncode=1, stderr="fasthttp: timeout"),
+                result([page(f"{ROOT}/a")]),
+            ],
+        )
+        self.assertEqual(status, 0)
+        self.assertEqual(
+            [c[-1] for c in self.calls], [ROOT, f"{ROOT}/a", f"{ROOT}/a"]
+        )
+
+    def test_child_page_that_fails_twice_stops_the_check(self):
+        with self.assertRaises(check_links.CheckError) as raised:
+            self.run_check(
+                {"depth": 2},
+                [
+                    result([page(ROOT, ok=[f"{ROOT}/a"])]),
+                    result(None, returncode=1, stderr="fasthttp: timeout"),
+                    result(None, returncode=1, stderr="fasthttp: timeout"),
+                ],
+            )
+        self.assertIn(f"{ROOT}/a", str(raised.exception))
+
+
+class TestIgnoredErrors(MuffetTestCase):
+    def test_matching_errors_are_not_broken_links(self):
+        timeout = {
+            "url": ROOT,
+            "links": [
+                {"url": f"{ROOT}/slow", "error": "fasthttp: timeout"},
+                {"url": f"{ROOT}/dead", "error": "404"},
+            ],
+        }
+        status = self.run_check(
+            {"ignore_errors": ["fasthttp: timeout"]},
+            [result([timeout]), result([])],
+        )
+        self.assertEqual(status, 0)
+        self.assertIn("rechecking 1 link(s)", self.output)
+
+    def test_rechecks_use_the_configured_timeout(self):
+        self.run_check(
+            {"timeout": 20},
+            [result([page(ROOT, broken=[f"{ROOT}/flaky"])]), result([])],
+        )
+        self.assertIn("--timeout=20", self.calls[1])
+
 
 class TestPatterns(unittest.TestCase):
     def test_out_of_scope_pattern(self):
@@ -285,6 +335,18 @@ class TestMain(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("Usage:", output.getvalue())
 
+    def test_unreadable_config_exits_2(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bad = os.path.join(directory, "bad.json")
+            with open(bad, "w") as f:
+                f.write("{not json")
+            for path in (bad, os.path.join(directory, "missing.json")):
+                output = io.StringIO()
+                with contextlib.redirect_stderr(output):
+                    status = check_links.main([path, ROOT])
+                self.assertEqual(status, 2)
+                self.assertIn("Could not read the config", output.getvalue())
+
     def test_configs_are_valid(self):
         config_dir = os.path.join(os.path.dirname(__file__), "..", ".muffet")
         for name in os.listdir(config_dir):
@@ -292,6 +354,7 @@ class TestMain(unittest.TestCase):
                 config = json.load(f)
             for pattern in config.get("exclude", []):
                 re.compile(pattern)
+            check_links.ignored_errors(config)
             check_links.base_flags(config)
 
 

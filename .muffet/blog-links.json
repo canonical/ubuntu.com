@@ -14,5 +14,12 @@
     "h_[0-9]*",
     "https://ubuntu\\.com/.*sitemap.*\\.xml",
     "https://www\\.amd\\.com/"
+  ],
+  "ignore_errors": [
+    "connection reset",
+    "closed connection",
+    "broken pipe",
+    "\\bEOF\\b",
+    "fasthttp: timeout"
   ]
 }

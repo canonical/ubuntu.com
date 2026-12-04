@@ -23,12 +23,19 @@ CONFIG is a JSON file (see .muffet/) with these keys, all optional:
                            syntax (default "200..300").
     exclude                Regular expressions (Go syntax) of URLs that are
                            not checked at all.
+    ignore_errors          Regular expressions (Python syntax) of muffet
+                           errors that do not count as a broken link, such as
+                           read timeouts and dropped connections.
 
 Without a depth, muffet crawls the site itself. Links to pages on the same host
 outside the scope are then not checked, as muffet would crawl them too.
 
 Links that fail are rechecked on their own up to 3 times with an exponential
 backoff, since some links return a transient error rather than being broken.
+
+A page of a depth-limited check that muffet cannot fetch is tried once more
+after a short wait. If it fails again, the check stops with status 2, as its
+links would otherwise go unchecked.
 
 Progress is printed with timestamps as the check runs.
 
@@ -41,6 +48,7 @@ error.
 """
 
 import html
+import re
 import http.server
 import json
 import os
@@ -53,7 +61,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 MAX_ATTEMPTS = 3
 INITIAL_DELAY = 60
-RETRY_TIMEOUT = 30
+PAGE_RETRY_DELAY = 10
 # Muffet's default 4 kB buffer is too small for the response headers of many
 # sites, which then fail with "small read buffer".
 BUFFER_SIZE = 16384
@@ -131,11 +139,11 @@ def exact_patterns(urls):
     return [f"^(?:{'|'.join(group)})$" for group in patterns]
 
 
-def base_flags(config, timeout=None):
+def base_flags(config):
     flags = [
         "--format=json",
         f"--buffer-size={BUFFER_SIZE}",
-        f"--timeout={timeout or config.get('timeout', 10)}",
+        f"--timeout={config.get('timeout', 10)}",
         f"--max-retries={config.get('max_retries', 2)}",
         "--accepted-status-codes="
         + config.get("accepted_status_codes", "200..300"),
@@ -169,14 +177,21 @@ def run_muffet(url, flags):
     return results
 
 
-def record(results, failures, successes=None):
+def ignored_errors(config):
+    return [re.compile(p) for p in config.get("ignore_errors", [])]
+
+
+def record(results, failures, successes=None, ignored=()):
     """Add the failures of muffet's results to `failures`.
 
     `failures` maps each broken URL to its error and the pages it is on.
+    Errors matching a pattern in `ignored` are left out.
     """
     for page in results:
         for link in page.get("links", []):
             if "error" in link:
+                if any(p.search(link["error"]) for p in ignored):
+                    continue
                 entry = failures.setdefault(
                     link["url"], {"result": link["error"], "parents": []}
                 )
@@ -195,7 +210,7 @@ def crawl(config, url):
     failures = {}
     log(f"Crawling {config.get('scope', url)} from {url}")
     results = run_muffet(url, flags)
-    record(results, failures)
+    record(results, failures, ignored=ignored_errors(config))
     log(f"Checked {len(results)} page(s) with broken links")
     return failures
 
@@ -212,6 +227,7 @@ def crawl_to_depth(config, url, depth):
     scope = config.get("scope", url)
     flags = base_flags(config) + ["--one-page-only", "--verbose"]
     failures, successes = {}, set()
+    ignored = ignored_errors(config)
     visited = {urlunsplit(urlsplit(url)._replace(fragment=""))}
     level = [url]
     for current_depth in range(depth):
@@ -221,16 +237,10 @@ def crawl_to_depth(config, url, depth):
             log(f"[{index}/{len(level)}] {page}")
             excludes = [f"--exclude={p}" for p in exact_patterns(successes)]
             checked_before = set(successes)
-            try:
-                results = run_muffet(page, flags + excludes)
-            except CheckError as error:
-                if page == url:
-                    raise
-                # A PDF or image has no links to check.
-                if "invalid content type" not in str(error):
-                    log(f"Skipping {page}: {error}", file=sys.stderr)
+            results = check_page(page, flags + excludes, url)
+            if results is None:
                 continue
-            record(results, failures, successes)
+            record(results, failures, successes, ignored)
             if current_depth + 1 == depth:
                 continue
             for link in sorted(successes - checked_before):
@@ -240,6 +250,30 @@ def crawl_to_depth(config, url, depth):
                     next_level.append(page_url)
         level = next_level
     return failures
+
+
+def check_page(page, flags, root):
+    """Run muffet on one page, trying a page other than `root` twice.
+
+    Returns None for a page that has no links to check, like a PDF.
+    """
+    try:
+        return run_muffet(page, flags)
+    except CheckError as error:
+        if "invalid content type" in str(error):
+            return None
+        if page == root:
+            raise
+        log(
+            f"Retrying {page} in {PAGE_RETRY_DELAY}s: {error}", file=sys.stderr
+        )
+    time.sleep(PAGE_RETRY_DELAY)
+    try:
+        return run_muffet(page, flags)
+    except CheckError as error:
+        if "invalid content type" in str(error):
+            return None
+        raise CheckError(f"could not check {page}: {error}") from error
 
 
 class LinkPageHandler(http.server.BaseHTTPRequestHandler):
@@ -275,11 +309,14 @@ def recheck(config, urls):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        flags = base_flags(config, timeout=RETRY_TIMEOUT)
-        flags.append("--one-page-only")
+        flags = base_flags(config) + ["--one-page-only"]
         page = f"http://127.0.0.1:{server.server_address[1]}/"
         still_broken = {}
-        record(run_muffet(page, flags), still_broken)
+        record(
+            run_muffet(page, flags),
+            still_broken,
+            ignored=ignored_errors(config),
+        )
         return still_broken
     finally:
         server.shutdown()
@@ -345,8 +382,16 @@ def main(argv):
         print(f"Usage: {sys.argv[0]} CONFIG URL", file=sys.stderr)
         return 2
     config_path, url = argv
-    with open(config_path) as f:
-        config = json.load(f)
+    try:
+        with open(config_path) as f:
+            config = json.load(f)
+        ignored_errors(config)
+    except (OSError, ValueError, re.error) as error:
+        print(
+            f"Could not read the config {config_path}: {error}",
+            file=sys.stderr,
+        )
+        return 2
     try:
         return check(config, url)
     except CheckError as error:
