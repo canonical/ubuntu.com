@@ -207,15 +207,20 @@
     </div>
     <div class="grid-col-6">
       <div class="p-pricing-tables p-pricing-tables--addons" data-sticky-tables>
-        {{ sticky_header("Add-on", ["Available for", 'List price <span class="p-text--small u-text--muted p-pricing-table__detail">Per machine / yr</span>']) }}
+        {{ sticky_header(data.addons[0].title, ["Available for", 'List price <span class="p-text--small u-text--muted p-pricing-table__detail">Per machine / yr</span>']) }}
         {% for section in data.addons %}
-          <section class="p-pricing-category" data-sticky-title="{{ section.title }}">
+          <section class="p-pricing-category"
+                   data-sticky-title="{{ section.title }}"
+                   {% if loop.first %}id="{{ section.id }}"{% endif %}>
             <table class="p-pricing-table" aria-label="{{ section.title }}">
               {{ table_headings("Add-on", ["Available for", "List price per machine / yr"]) }}
               <tbody>
-                <tr class="p-pricing-table__title" id="{{ section.id }}" data-sticky-marker>
-                  <th scope="rowgroup" colspan="3">{{ section.title }}</th>
-                </tr>
+                {#- The first category is titled by the sticky header itself -#}
+                {% if not loop.first %}
+                  <tr class="p-pricing-table__title" id="{{ section.id }}" data-sticky-marker>
+                    <th scope="rowgroup" colspan="3">{{ section.title }}</th>
+                  </tr>
+                {% endif %}
                 {% for row in section.rows %}
                   <tr>
                     <th scope="row">
@@ -229,7 +234,9 @@
                     <td>
                       {{ row.price }}
                       {% if row.price_link %}
-                        <a class="p-text--small p-pricing-table__detail" href="{{ row.price_link.href }}">{{ row.price_link.text }}</a>
+                        <a class="p-text--small p-pricing-table__detail{% if row.price_link.modal %} js-invoke-modal{% endif %}"
+                           href="{{ row.price_link.href }}"
+                           {% if row.price_link.modal %}aria-controls="pricing-contact-modal"{% endif %}>{{ row.price_link.text }}</a>
                       {% endif %}
                     </td>
                   </tr>

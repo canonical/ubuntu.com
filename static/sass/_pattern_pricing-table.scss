@@ -3,7 +3,12 @@
 
 // Height of the sticky header (global and secondary navigation), kept up to
 // date by pricing-sticky-tables.js
-$pricing-table-sticky-offset: var(--p-sticky-header-height, 5.5rem);
+$pricing-sticky-header-height: var(--p-sticky-header-height, 5.5rem);
+// Sticky elements of the tables stay below the sticky tabs they are in, if any
+$pricing-table-sticky-offset: var(
+  --p-pricing-offset,
+  #{$pricing-sticky-header-height}
+);
 $pricing-label-swap-duration: 240ms;
 
 @mixin ubuntu-p-pricing-table {
@@ -11,6 +16,28 @@ $pricing-label-swap-duration: 240ms;
   // in their panels from sticking to the viewport, and clips the tooltips
   .p-pricing-tabs .p-tabs {
     overflow: visible;
+  }
+
+  // The tabs stay in view, so the tables of one tab can be compared with the
+  // other.
+  .p-pricing-tabs {
+    --p-pricing-offset: calc(
+      #{$pricing-sticky-header-height} + var(--p-pricing-tabs-height, 0px)
+    );
+  }
+
+  .p-pricing-tabs--sticky {
+    .p-tabs__list {
+      background: $colors--theme--background-default;
+      margin-bottom: 0;
+      position: sticky;
+      top: $pricing-sticky-header-height;
+      z-index: 4;
+    }
+
+    .p-tabs [role="tabpanel"] {
+      padding-top: $spv--x-large;
+    }
   }
 
   // Logos of different proportions on an even grid
@@ -58,14 +85,14 @@ $pricing-label-swap-duration: 240ms;
 
   // Subscription plans
   .p-pricing-plan__column-title {
-    align-items: center;
-    display: flex;
-    gap: $sph--x-small;
     padding-bottom: $spv--small;
     padding-top: $spv--small;
 
+    .p-pricing-tooltip {
+      margin-left: $sph--x-small;
+    }
+
     @media screen and (width < $threshold-4-6-col) {
-      justify-content: space-between;
       padding: 0;
     }
   }
@@ -86,6 +113,11 @@ $pricing-label-swap-duration: 240ms;
         grid-column: 2 / span 2;
       }
     }
+  }
+
+  // The footnote spans full width of container
+  .p-pricing-plan__footnote p {
+    max-width: none;
   }
 
   .grid-row.p-pricing-plan {
@@ -139,6 +171,10 @@ $pricing-label-swap-duration: 240ms;
 
   .p-pricing-table__detail {
     margin-bottom: 0;
+  }
+
+  .p-pricing-header .p-pricing-table__detail {
+    display: block;
   }
 
   .p-pricing-table {
@@ -201,6 +237,13 @@ $pricing-label-swap-duration: 240ms;
   .p-pricing-table__label {
     display: grid;
     overflow: hidden;
+  }
+
+  // Hidden copies of every title keep the heading as tall as the longest one,
+  // so the header does not change height as the title is swapped
+  .p-pricing-table__label-sizer {
+    grid-area: 1 / 1;
+    visibility: hidden;
   }
 
   .p-pricing-table__label-text {

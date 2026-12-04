@@ -83,6 +83,7 @@ class StickyTable {
         target: marker || category,
       };
     });
+    this.addLabelSizers();
     // Navigation links of the panel (or section) the tables are in
     const section = container.closest(".p-pricing-section");
     this.links = section
@@ -114,6 +115,23 @@ class StickyTable {
         this.scrollTo(target);
       }),
     );
+  }
+
+  // The header sets where categories are reached, so it must not change
+  // height as the title is swapped: a longer title wrapping onto a second
+  // line would move the category back out of reach, and swap the title again
+  addLabelSizers() {
+    const titles = new Set([
+      this.initialTitle,
+      ...this.categories.map(({ title }) => title),
+    ]);
+    titles.forEach((title) => {
+      const sizer = document.createElement("span");
+      sizer.className = "p-pricing-table__label-sizer";
+      sizer.setAttribute("aria-hidden", "true");
+      sizer.textContent = title;
+      this.label.appendChild(sizer);
+    });
   }
 
   // Tables of hidden tab panels have no layout
@@ -217,6 +235,26 @@ function trackStickyHeader() {
   }
 }
 
+// Sticky tabs: the elements below them stay below
+function trackStickyTabs() {
+  document.querySelectorAll(".p-pricing-tabs--sticky").forEach((tabs) => {
+    const list = tabs.querySelector('[role="tablist"]');
+    if (!list) {
+      return;
+    }
+
+    const setHeight = () =>
+      tabs.style.setProperty(
+        "--p-pricing-tabs-height",
+        `${list.getBoundingClientRect().height}px`,
+      );
+    setHeight();
+    if (window.ResizeObserver) {
+      new ResizeObserver(setHeight).observe(list);
+    }
+  });
+}
+
 function dismissibleTooltips() {
   const tooltips = document.querySelectorAll(".p-pricing-tooltip");
   tooltips.forEach((tooltip) => {
@@ -241,6 +279,7 @@ function dismissibleTooltips() {
 
 function init() {
   trackStickyHeader();
+  trackStickyTabs();
   dismissibleTooltips();
   const tables = Array.from(
     document.querySelectorAll("[data-sticky-tables]"),
