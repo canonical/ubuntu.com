@@ -36,6 +36,8 @@ bower_components/
 vendor/
 # Normally lockfiles would be committed, but we use yarn instead of NPM for locking dependencies
 package-lock.json
+# The issue-triage workflow installs the Copilot CLI with npm ci
+!.github/issue-triage/package-lock.json
 
 # [build] Built files
 /build/
