@@ -207,13 +207,13 @@
     </div>
     <div class="grid-col-6">
       <div class="p-pricing-tables p-pricing-tables--addons" data-sticky-tables>
-        {{ sticky_header(data.addons[0].title, ["Available for", 'List price <span class="p-text--small u-text--muted p-pricing-table__detail">Per machine / yr</span>']) }}
+        {{ sticky_header(data.addons[0].title, ["Available for", 'List price <span class="p-text--small u-text--muted p-pricing-table__detail">Per machine / year</span>']) }}
         {% for section in data.addons %}
           <section class="p-pricing-category"
                    data-sticky-title="{{ section.title }}"
                    {% if loop.first %}id="{{ section.id }}"{% endif %}>
             <table class="p-pricing-table" aria-label="{{ section.title }}">
-              {{ table_headings("Add-on", ["Available for", "List price per machine / yr"]) }}
+              {{ table_headings("Add-on", ["Available for", "List price per machine / year"]) }}
               <tbody>
                 {#- The first category is titled by the sticky header itself -#}
                 {% if not loop.first %}

@@ -40,19 +40,6 @@ $pricing-label-swap-duration: 240ms;
     }
   }
 
-  // Logos of different proportions on an even grid
-  .p-pricing-logos .p-logo-section {
-    .p-logo-section__items {
-      line-height: 6rem;
-    }
-
-    .p-logo-section__logo {
-      height: 6rem;
-      max-width: 10rem;
-      object-fit: contain;
-    }
-  }
-
   // Information icon and its tooltip
   .p-pricing-tooltip {
     display: inline-block;
@@ -158,6 +145,10 @@ $pricing-label-swap-duration: 240ms;
 
   .p-pricing-header__cell {
     padding: $spv--small $sph--x-large $spv--small 0;
+  }
+
+  .p-pricing-header__cell:first-child {
+    padding-right: 0;
   }
 
   .p-pricing-category {
