@@ -1,0 +1,240 @@
+{#-
+  Content of the /pricing/pro page tables.
+
+  Coverage values: Y = included, N = not included, a string = text, and a
+  list = text followed by a muted line of detail.
+-#}
+{% set Y = "yes" %}
+{% set N = "no" %}
+{% set TEN_YEARS = ["10 years", "15 years with legacy add-on"] %}
+
+{% set tooltips = {
+  "self_support": "Self-service access to security maintenance and hardening features, Kernel Livepatch, and systems management tooling. No enterprise support included.",
+  "self_support_desktop": "10 years of security maintenance and hardening features, Kernel Livepatch, and systems management tooling. Self-service only, no enterprise support included.",
+  "enterprise_support": "Includes phone and ticket support: break and bug fix with enterprise-grade SLAs. Weekday support: 50% of the 24/7 support price.",
+  "enterprise_support_desktop": "Includes phone and ticket support: break and bug fix with enterprise-grade SLAs. Weekday support is 50% of the 24/7 support price.",
+  "ceph": "Scaling beyond 576 TB? See our Add-ons section below for storage expansion options."
+} %}
+
+{% set legacy_footnote = "With the legacy add-on, extend Ubuntu Pro coverage for 5 additional years, for a total of 15 years of security maintenance and support for LTS releases. Legacy add-on: +50% of the base price, per machine per year" %}
+{% set legacy_footnote_desktop = "With the legacy add-on, extend Ubuntu Pro coverage for 5 additional years, for a total of 15 years of security maintenance and support for LTS releases, at +50% of the price, per machine / year" %}
+
+{# Subscription plans, one entry per tab #}
+{% set plans = [
+  {
+    "tab": "Enterprise Server",
+    "columns": [
+      {"title": "Self-support", "tooltip": tooltips.self_support},
+      {"title": "With 24/7 Enterprise support", "tooltip": tooltips.enterprise_support}
+    ],
+    "rows": [
+      {
+        "name": "Ubuntu Pro (Infra-only)",
+        "description": "Comprehensive 10-year security maintenance and compliance tooling for physical servers and core infrastructure. Covers the main OS repository and Canonical’s infrastructure solutions.",
+        "prices": [
+          {"price": "$500", "note": "Per machine / year"},
+          {"price": "$1,775", "note": "Infra support per machine / year"}
+        ]
+      },
+      {
+        "name": "Ubuntu Pro (Full stack)",
+        "description": "Everything in Ubuntu Pro (Infra-only), with coverage extended for packages in the Ubuntu Universe repositories and Canonical’s application solutions.",
+        "prices": [
+          {"price": "$500", "note": "Per machine / year"},
+          {"price": "$3,400", "note": "Infra and apps support per machine / year"}
+        ]
+      }
+    ],
+    "footnote": legacy_footnote
+  },
+  {
+    "tab": "Enterprise Desktop",
+    "columns": [
+      {"title": "Self-support", "tooltip": tooltips.self_support_desktop},
+      {"title": "With 24/7 Enterprise support", "tooltip": tooltips.enterprise_support_desktop}
+    ],
+    "rows": [
+      {
+        "name": "Ubuntu Pro Desktop",
+        "description": "Enterprise-grade desktop security with 10-years of patching, rebootless kernel updates, and compliance tooling.",
+        "prices": [
+          {"price": "$25", "note": "Per machine / year"},
+          {"price": "$300", "note": "Full support per machine / year"}
+        ]
+      }
+    ],
+    "footnote": legacy_footnote_desktop
+  },
+  {
+    "tab": "Personal and community",
+    "columns": [
+      {"title": "Personal"},
+      {"title": "Community member"}
+    ],
+    "rows": [
+      {
+        "name": "Ubuntu Pro",
+        "description": "10 years of security maintenance and hardening features, Kernel Livepatch and systems management tooling.",
+        "prices": [
+          {"price": "$0", "note": "Up to 5 machines"},
+          {"price": "$0", "note": "Up to 50 machines for active <a href=\"/community/docs/membership\">Ubuntu community members&nbsp;&rsaquo;</a>"}
+        ]
+      }
+    ],
+    "footnote": "Does not include knowledge base access, Certified Windows drivers for KVM guests and support"
+  }
+] %}
+
+{#-
+  What's covered, one entry per category.
+  Rows name the feature, optional detail/tooltip, and coverage for each edition.
+-#}
+{% set coverage = [
+  {
+    "id": "security-compliance",
+    "title": "Security and compliance",
+    "rows": [
+      {"feature": "Main repository security maintenance", "detail": "Ubuntu 16.04 LTS onwards", "lts": "5 years", "pro": TEN_YEARS, "desktop": TEN_YEARS},
+      {"feature": "Universe repository security maintenance", "detail": "Ubuntu 16.04 LTS onwards", "lts": N, "pro": TEN_YEARS, "desktop": TEN_YEARS},
+      {"feature": "Kernel Livepatch", "detail": "Critical and high CVEs without reboot", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "FIPS certified crypto modules", "detail": "Continuously patched FIPS modules: 140-2 for 16.04-20.04; 140-3 for 22.04", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "FIPS-updates stream", "detail": "Patched FIPS modules", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "CIS Benchmark hardening", "detail": "Ubuntu Security Guide", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "DISA-STIG hardening", "detail": "Ubuntu Security Guide, 20.04 and 22.04", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Common Criteria EAL2", "lts": N, "pro": "14.04 LTS / 16.04 LTS", "desktop": "14.04 LTS / 16.04 LTS"},
+      {"feature": "Confidential computing images", "detail": "Azure, GCP confidential VMs", "lts": Y, "pro": Y, "desktop": N},
+      {"feature": "Certified Windows drivers for KVM guests", "lts": Y, "pro": Y, "desktop": N}
+    ],
+    "notes": [
+      "<a href=\"/security/platform-security\">Learn more about Ubuntu’s security features</a>",
+      "Discover the latest <a href=\"/blog/ubuntu-26-04-lts-security-updates\">security updates for 26.04 LTS</a>"
+    ]
+  },
+  {
+    "id": "fleet-management",
+    "title": "Fleet management",
+    "rows": [
+      {"feature": "Landscape SaaS / self-hosted", "detail": "Hosted and maintained by Canonical", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Automated patching and compliance reporting", "detail": "Up to 40,000 machines per Landscape control plane", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "On-premises edge proxy story", "detail": "Air-gapped delivery of Canonical’s software ecosystem via the Enterprise Store", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Unlimited VMs per physical host", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Public cloud metered billing", "detail": "AWS, Azure, Google Cloud marketplaces", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Ubuntu Pro for WSL", "lts": N, "pro": N, "desktop": Y}
+    ]
+  },
+  {
+    "id": "infrastructure-solutions",
+    "title": "Infrastructure solutions",
+    "rows": [
+      {"feature": "Juju", "detail": "Orchestration engine for software operators", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Canonical Kubernetes", "detail": "K8s distribution and operators", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Canonical OpenStack", "detail": "Opinionated OpenStack deployment", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "MAAS", "detail": "Bare metal provisioning", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "LXD", "detail": "System containers and VMs", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "MicroCloud", "detail": "LXD, Ceph and OVN cluster in a box", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Certified public cloud images", "detail": "AWS, Azure, GCP, Oracle, IBM", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Ceph and MicroCeph", "detail": "Software-defined storage", "lts": N, "pro": "576 TB incl.", "desktop": N, "tooltip": tooltips.ceph}
+    ]
+  },
+  {
+    "id": "application-solutions",
+    "title": "Application solutions",
+    "rows": [
+      {"feature": "Language runtimes and web stack", "detail": "Python, Go, Rust, Ruby, Node, NGINX, Apache, PHP", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Anbox Cloud", "detail": "Platform for running and operating Android at scale", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "ROS ESM", "detail": "600+ ROS 1 and ROS 2 packages", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "PostgreSQL", "lts": Y, "pro": Y, "desktop": Y},
+      {"feature": "MySQL", "lts": Y, "pro": Y, "desktop": Y},
+      {"feature": "MongoDB", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Valkey", "lts": Y, "pro": Y, "desktop": Y},
+      {"feature": "Apache Kafka", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "OpenSearch", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Apache Spark", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Apache Cassandra", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "etcd", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Charmed Kubeflow", "detail": "End-to-end MLOps platform", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Charmed MLflow", "detail": "Experiment tracking and model registry", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Feast", "detail": "Production-ready feature store for machine learning", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "KServe", "detail": "Model serving on Kubernetes", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Canonical Observability Stack", "detail": "Grafana, Prometheus, Loki, Alertmanager, Tempo", "lts": N, "pro": Y, "desktop": N},
+      {"feature": "Canonical Identity Platform", "detail": "Identity and credentials management", "lts": N, "pro": Y, "desktop": N}
+    ],
+    "notes": [
+      "Learn more about our <a href=\"/about/release-cycle#packaging-formats\">packaging formats</a>"
+    ]
+  },
+  {
+    "id": "ticket-support",
+    "title": "Optional break and bug-fix ticket support",
+    "rows": [
+      {"feature": "Main repository ticket support", "lts": N, "pro": TEN_YEARS, "desktop": TEN_YEARS},
+      {"feature": "Universe repository ticket support", "lts": N, "pro": TEN_YEARS, "desktop": TEN_YEARS},
+      {"feature": "First response SLA", "detail": "1hr for Sev 1 issues", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Ongoing response SLA", "detail": "2hrs for Sev 1 issues", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Knowledge base", "detail": "Curated collection of articles on troubleshooting open source software", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Support Knowbot", "detail": "AI troubleshooting assistant in the Support portal.", "lts": N, "pro": Y, "desktop": Y},
+      {"feature": "Ubuntu Assurance Program", "detail": "IP indemnity", "lts": N, "pro": Y, "desktop": Y}
+    ]
+  }
+] %}
+
+{# What's covered, one entry per tab #}
+{% set coverage_tabs = [
+  {"tab": "Ubuntu Pro Server", "key": "server", "columns": ["lts", "pro"], "headings": ["Ubuntu LTS", "Ubuntu Pro"]},
+  {"tab": "Ubuntu Pro Desktop", "key": "desktop", "columns": ["desktop"], "headings": ["Ubuntu Pro Desktop"]}
+] %}
+
+{#-
+  Add-ons and managed services, one entry per section.
+  Rows name the add-on, availability and price, with optional detail and price_link.
+-#}
+{% set addons = [
+  {
+    "id": "pro-addon-coverage-extension",
+    "title": "Coverage extension",
+    "rows": [
+      {"name": "Legacy add-on", "available_for": "Any", "price": "+50% premium"}
+    ]
+  },
+  {
+    "id": "pro-addon-support",
+    "title": "Support",
+    "rows": [
+      {"name": "24/7 Support - Desktop", "available_for": "Ubuntu Pro Desktop", "price": "$300"},
+      {"name": "24/7 Support - Infrastructure", "available_for": "Ubuntu Pro Server", "price": "$1,775"},
+      {"name": "24/7 Support - Full stack", "available_for": "Ubuntu Pro Server", "price": "$3,400"},
+      {"name": "Weekday support", "available_for": "Any", "price": "50% of 24/7 price"},
+      {"name": "Firefighting Support - Infrastructure", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical server", "price": "$3,625"},
+      {"name": "Firefighting Support - Apps", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical server", "price": "$6,235"},
+      {"name": "Firefighting Support - Full stack", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical server", "price": "$7,600"}
+    ]
+  },
+  {
+    "id": "pro-addon-ceph-capacity",
+    "title": "Ceph capacity",
+    "rows": [
+      {"name": "Ceph storage beyond 576 TB", "available_for": "Ubuntu Pro Server", "price": "Tiered: 150 TB to 30,000 TB+"}
+    ]
+  },
+  {
+    "id": "pro-addon-managed",
+    "title": "Managed",
+    "rows": [
+      {"name": "Managed Landscape", "available_for": "Ubuntu Pro Server", "available_for_detail": "Virtual machine", "price": "$3,099"},
+      {"name": "Managed Landscape", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical machine", "price": "$9,470"},
+      {"name": "Managed - Infrastructure", "detail_html": "Learn more about <a href=\"/managed\">Managed Infrastructure</a>", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical server", "price": "$5,750"},
+      {"name": "Managed - Applications", "detail_html": "Learn more about <a href=\"/managed/apps\">Managed applications</a>", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical server", "price": "$9,470"},
+      {"name": "Managed - Full stack", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical server", "price": "$11,790"}
+    ]
+  },
+  {
+    "id": "pro-addon-additional-services",
+    "title": "Additional services",
+    "rows": [
+      {"name": "Container Build Service", "detail_html": "Learn more about our <a href=\"/containers/container-build-service\">custom, maintained container images</a>", "available_for": "Any", "price": "Custom pricing", "price_link": {"text": "Contact us", "href": "/pricing/pro#get-in-touch", "modal": true}},
+      {"name": "Open source consulting", "detail_html": "Learn more about our <a href=\"https://canonical.com/consulting\">expert deployment options</a>", "available_for": "Any", "price": "Custom pricing", "price_link": {"text": "Talk to an expert", "href": "/contact-us"}},
+      {"name": "Training", "detail_html": "Learn more about our <a href=\"/training\">Trainings</a>", "available_for": "Any", "price": "Custom pricing", "price_link": {"text": "Contact us", "href": "/contact-us"}},
+      {"name": "Canonical Academy", "detail_html": "Learn more about <a href=\"https://canonical.com/academy\">certification exams</a>", "available_for": "Any", "price": "Custom pricing", "price_link": {"text": "View our exams", "href": "https://academy.canonical.com/shop"}}
+    ]
+  }
+] %}

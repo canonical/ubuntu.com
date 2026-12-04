@@ -1,0 +1,251 @@
+{% import "pricing/shared/_pro-pricing-data.html" as data %}
+
+{#- Information icon with a tooltip, shown on hover and focus -#}
+{% macro info_tooltip(id, text, label, position="top-left") %}
+  <button type="button"
+          class="p-tooltip--{{ position }} p-pricing-tooltip p-pricing-tooltip__toggle"
+          aria-describedby="{{ id }}"
+          aria-label="{{ label }}">
+    <i class="p-icon--information" aria-hidden="true"></i>
+    <span class="p-tooltip__message" role="tooltip" id="{{ id }}">{{ text }}</span>
+  </button>
+{% endmacro %}
+
+{#- A column heading of the subscription plans, with its optional tooltip -#}
+{% macro plan_column_title(column, id) %}
+  <span class="p-pricing-plan__title">{{ column.title }}</span>
+  {%- if column.tooltip %}
+    {{ info_tooltip(id, column.tooltip, "About " ~ column.title, "top-right") }}
+  {%- endif %}
+{% endmacro %}
+
+{#- One panel of the "Subscription plans" tabs -#}
+{% macro plans_panel(plan, panel_id) %}
+  {#- On mobile, each plan becomes a card with its own price headings. -#}
+  <div class="grid-row p-pricing-plan-layout u-hide--small">
+    <div class="grid-col-2"></div>
+    {% for column in plan.columns %}
+      <div class="grid-col-3 p-pricing-plan__column-title">
+        {{ plan_column_title(column, panel_id ~ "-tooltip-" ~ loop.index) }}
+      </div>
+    {% endfor %}
+  </div>
+
+  {% for row in plan.rows %}
+    {% set row_id = panel_id ~ "-row-" ~ loop.index %}
+    <div class="grid-row p-pricing-plan-layout p-pricing-plan">
+      <div class="grid-col-2">
+        <hr class="p-rule--muted u-hide--small" />
+        <p class="u-no-padding--bottom">{{ row.name }}</p>
+        <p class="u-text--muted">{{ row.description }}</p>
+      </div>
+      {% for price in row.prices %}
+        <div class="grid-col-3">
+          <hr class="p-rule--muted" />
+          <div class="p-pricing-plan__column-title u-hide--medium u-hide--large">
+            {{ plan_column_title(plan.columns[loop.index0], row_id ~ "-tooltip-" ~ loop.index) }}
+          </div>
+          <p class="p-heading--2 u-no-margin--bottom">{{ price.price }}</p>
+          <p class="u-text--muted">{{ price.note | safe }}</p>
+        </div>
+      {% endfor %}
+      <div class="grid-col-8 u-hide--medium u-hide--large">
+        <hr class="p-rule--muted" />
+        <p class="u-text--muted u-no-margin--bottom">{{ plan.footnote }}</p>
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="grid-row p-pricing-plan-layout u-hide--small">
+    <div class="grid-col-6 grid-col-start-large-3 p-pricing-plan__footnote">
+      <hr class="p-rule--muted" />
+      <p class="u-text--muted">{{ plan.footnote }}</p>
+    </div>
+  </div>
+{% endmacro %}
+
+{#- A coverage value: tick, dash or text with optional muted detail -#}
+{% macro coverage_value(value) %}
+  {%- if value == data.Y -%}
+    <td class="p-pricing-table__icon">
+      <i class="p-icon--success-grey" aria-hidden="true"></i>
+      <span class="u-off-screen">Included</span>
+    </td>
+  {%- elif value == data.N -%}
+    <td class="p-pricing-table__icon u-text--muted">
+      <span aria-hidden="true">–</span>
+      <span class="u-off-screen">Not included</span>
+    </td>
+  {%- elif value is string -%}
+    <td>{{ value }}</td>
+  {%- else -%}
+    <td>
+      {{ value[0] }}
+      <span class="p-text--small u-text--muted p-pricing-table__detail">{{ value[1] }}</span>
+    </td>
+  {%- endif -%}
+{% endmacro %}
+
+{#-
+  Section navigation next to the tables: the current category is highlighted
+  as the tables scroll, see pricing-sticky-tables.js
+-#}
+{% macro section_navigation(label, items) %}
+  <div class="p-in-page-navigation">
+    <nav class="p-in-page-navigation__container" aria-label="{{ label }}">
+      <ul class="p-in-page-navigation__list">
+        {% for item in items %}
+          <li class="p-in-page-navigation__item">
+            <a class="p-in-page-navigation__link{% if loop.first %} is-active{% endif %}"
+               {% if loop.first %}aria-current="location"{% endif %}
+               href="#{{ item.id }}">{{ item.text }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+{% endmacro %}
+
+{#-
+  The header shared by the tables below it. It sticks to the top of the screen
+  and its first heading names the category scrolled under it, see
+  pricing-sticky-tables.js. The tables have their own headings for assistive
+  technologies.
+-#}
+{% macro sticky_header(label, headings) %}
+  <div class="p-pricing-header" data-sticky-header aria-hidden="true">
+    <div class="p-pricing-header__cell">
+      <span class="p-pricing-table__label" data-sticky-label>
+        <span class="p-pricing-table__label-text">{{ label }}</span>
+      </span>
+    </div>
+    {% for heading in headings %}
+      <div class="p-pricing-header__cell">{{ heading | safe }}</div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{#- The (visually hidden) headings of a table under the sticky header -#}
+{% macro table_headings(first, headings) %}
+  <colgroup>
+    <col class="p-pricing-table__column--feature" />
+    {% for heading in headings %}<col />{% endfor %}
+  </colgroup>
+  <thead class="u-off-screen">
+    <tr>
+      <th scope="col">{{ first }}</th>
+      {% for heading in headings %}<th scope="col">{{ heading | safe }}</th>{% endfor %}
+    </tr>
+  </thead>
+{% endmacro %}
+
+{#- A panel of the "What's covered" tabs: section navigation and tables -#}
+{% macro coverage_panel(tab) %}
+  {% set column_count = tab.columns | length + 1 %}
+  {% set nav_items = [] %}
+  {% for category in data.coverage %}
+    {% set _ = nav_items.append({"id": category.id ~ "-" ~ tab.key, "text": category.title}) %}
+  {% endfor %}
+  <div class="grid-row p-pricing-section">
+    <div class="grid-col-2 u-hide--small u-hide--medium">
+      {{ section_navigation("What’s covered categories: " ~ tab.tab, nav_items) }}
+    </div>
+    <div class="grid-col-6">
+      <div class="p-pricing-tables p-pricing-tables--{{ tab.key }}" data-sticky-tables>
+        {{ sticky_header(data.coverage[0].title, tab.headings) }}
+        {% for category in data.coverage %}
+          {% set category_id = category.id ~ "-" ~ tab.key %}
+          <section class="p-pricing-category"
+                   data-sticky-title="{{ category.title }}"
+                   {% if loop.first %}id="{{ category_id }}"{% endif %}>
+            <table class="p-pricing-table" aria-label="{{ category.title }}: {{ tab.tab }}">
+              {{ table_headings("Feature", tab.headings) }}
+              <tbody>
+                {#- The first category is titled by the sticky header itself -#}
+                {% if not loop.first %}
+                  <tr class="p-pricing-table__title" id="{{ category_id }}" data-sticky-marker>
+                    <th scope="rowgroup" colspan="{{ column_count }}">{{ category.title }}</th>
+                  </tr>
+                {% endif %}
+                {% for row in category.rows %}
+                  <tr>
+                    <th scope="row">
+                      {{ row.feature }}
+                      {% if row.tooltip %}
+                        {{ info_tooltip(category_id ~ "-tooltip-" ~ loop.index, row.tooltip, "About " ~ row.feature) }}
+                      {% endif %}
+                      {% if row.detail %}
+                        <span class="p-text--small u-text--muted p-pricing-table__detail">{{ row.detail }}</span>
+                      {% endif %}
+                    </th>
+                    {% for column in tab.columns %}{{ coverage_value(row[column]) }}{% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% if category.notes %}
+              <div class="p-cta-block p-pricing-notes">
+                {% for note in category.notes %}<p>{{ note | safe }}</p>{% endfor %}
+              </div>
+            {% endif %}
+          </section>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{#- The "Add-ons and managed services" tables -#}
+{% macro addons_table() %}
+  {% set nav_items = [] %}
+  {% for section in data.addons %}
+    {% set _ = nav_items.append({"id": section.id, "text": section.title}) %}
+  {% endfor %}
+  <div class="grid-row p-pricing-section">
+    <div class="grid-col-2 u-hide--small u-hide--medium">
+      {{ section_navigation("Add-on categories", nav_items) }}
+    </div>
+    <div class="grid-col-6">
+      <div class="p-pricing-tables p-pricing-tables--addons" data-sticky-tables>
+        {{ sticky_header(data.addons[0].title, ["Available for", 'List price <span class="p-text--small u-text--muted p-pricing-table__detail">Per machine / year</span>']) }}
+        {% for section in data.addons %}
+          <section class="p-pricing-category"
+                   data-sticky-title="{{ section.title }}"
+                   {% if loop.first %}id="{{ section.id }}"{% endif %}>
+            <table class="p-pricing-table" aria-label="{{ section.title }}">
+              {{ table_headings("Add-on", ["Available for", "List price per machine / year"]) }}
+              <tbody>
+                {#- The first category is titled by the sticky header itself -#}
+                {% if not loop.first %}
+                  <tr class="p-pricing-table__title" id="{{ section.id }}" data-sticky-marker>
+                    <th scope="rowgroup" colspan="3">{{ section.title }}</th>
+                  </tr>
+                {% endif %}
+                {% for row in section.rows %}
+                  <tr>
+                    <th scope="row">
+                      {{ row.name }}
+                      {% if row.detail_html %}<span class="p-text--small u-text--muted p-pricing-table__detail">{{ row.detail_html | safe }}</span>{% endif %}
+                    </th>
+                    <td>
+                      {{ row.available_for }}
+                      {% if row.available_for_detail %}<span class="p-text--small u-text--muted p-pricing-table__detail">{{ row.available_for_detail }}</span>{% endif %}
+                    </td>
+                    <td>
+                      {{ row.price }}
+                      {% if row.price_link %}
+                        <a class="p-text--small p-pricing-table__detail{% if row.price_link.modal %} js-invoke-modal{% endif %}"
+                           href="{{ row.price_link.href }}"
+                           {% if row.price_link.modal %}aria-controls="pricing-contact-modal"{% endif %}>{{ row.price_link.text }}</a>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </section>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endmacro %}
