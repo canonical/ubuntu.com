@@ -17,12 +17,18 @@ ROBOTS_TXT = Path(__file__).parent.parent / "robots.txt"
 
 
 class FakeResponse:
-    def __init__(self, slugs, total_pages=1):
+    def __init__(self, slugs, total_pages=1, modified=None):
         self.headers = {"X-WP-TotalPages": str(total_pages)}
         self._slugs = slugs
+        self._modified = modified or {}
 
     def json(self):
-        return [{"slug": slug} for slug in self._slugs]
+        return [{"slug": slug, **self._fields(slug)} for slug in self._slugs]
+
+    def _fields(self, slug):
+        if slug in self._modified:
+            return {"modified_gmt": self._modified[slug]}
+        return {}
 
 
 def sitemap_urls(response):
@@ -76,7 +82,10 @@ class TestBlogSitemap(unittest.TestCase):
         )
         self.assertEqual(params["tags_exclude"], blog_views.excluded_tags)
         self.assertEqual(params["status"], ["publish"])
-        self.assertEqual(request.call_args.kwargs["fields"], ["slug"])
+        self.assertEqual(
+            request.call_args.kwargs["fields"], ["slug", "modified_gmt"]
+        )
+        self.assertEqual(request.call_args.kwargs["embed"], False)
 
     def test_fetches_every_page_and_drops_duplicates(self):
         pages = {
@@ -96,6 +105,28 @@ class TestBlogSitemap(unittest.TestCase):
             [url.rsplit("/", 1)[1] for url in sitemap_urls(response)],
             ["one", "two", "three", "four"],
         )
+
+    def test_lastmod_comes_from_modified_gmt_and_is_optional(self):
+        request = self._patch_request(
+            return_value=FakeResponse(
+                ["dated", "undated"],
+                modified={"dated": "2026-12-04T15:32:26"},
+            )
+        )
+
+        response = self.client.get("/blog/sitemap.xml")
+
+        self.assertEqual(
+            request.call_args.kwargs["fields"], ["slug", "modified_gmt"]
+        )
+        entries = {
+            url.find(f"{SITEMAP_NS}loc").text.rsplit("/", 1)[1]: url.find(
+                f"{SITEMAP_NS}lastmod"
+            )
+            for url in ElementTree.fromstring(response.get_data())
+        }
+        self.assertEqual(entries["dated"].text, "2026-12-04T15:32:26+00:00")
+        self.assertIsNone(entries["undated"])
 
     def test_escapes_slugs(self):
         self._patch_request(return_value=FakeResponse(["a&b", "%e4%b8%ad"]))

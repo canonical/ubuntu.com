@@ -28,12 +28,12 @@ class BlogSitemap:
         self.blog_views = blog_views
         self.site_url = site_url.rstrip("/")
         self._lock = Lock()
-        self._slugs = []
+        self._posts = []
         self._fetched_at = 0
 
     def clear_cache(self):
         with self._lock:
-            self._slugs = []
+            self._posts = []
             self._fetched_at = 0
 
     def _fetch_page(self, page):
@@ -50,36 +50,42 @@ class BlogSitemap:
                 "page": page,
             },
             embed=False,
-            fields=["slug"],
+            fields=["slug", "modified_gmt"],
         )
 
-    def _fetch_slugs(self):
-        first_page = self._fetch_page(1)
-        total_pages = int(first_page.headers.get("X-WP-TotalPages", 1))
-        slugs = [post["slug"] for post in first_page.json()]
+    def _fetch_posts(self):
+        """Return [(slug, lastmod)] where lastmod is None when unknown"""
+        responses = [self._fetch_page(1)]
+        total_pages = int(responses[0].headers.get("X-WP-TotalPages", 1))
 
         if total_pages > 1:
             with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-                for response in pool.map(
-                    self._fetch_page, range(2, total_pages + 1)
-                ):
-                    slugs.extend(post["slug"] for post in response.json())
+                responses.extend(
+                    pool.map(self._fetch_page, range(2, total_pages + 1))
+                )
 
         # A post published while paging shifts later pages, so dedupe
-        slugs = list(dict.fromkeys(slugs))
+        posts = {}
+        for response in responses:
+            for post in response.json():
+                modified = post.get("modified_gmt")
+                # modified_gmt is UTC without a designator, as Yoast emitted
+                posts.setdefault(
+                    post["slug"], f"{modified}+00:00" if modified else None
+                )
 
-        if not slugs:
+        if not posts:
             raise ValueError("WordPress returned no posts")
 
-        return slugs
+        return list(posts.items())
 
-    def slugs(self):
+    def posts(self):
         with self._lock:
-            if self._slugs and time.monotonic() - self._fetched_at < CACHE_TTL:
-                return self._slugs
+            if self._posts and time.monotonic() - self._fetched_at < CACHE_TTL:
+                return self._posts
 
             try:
-                self._slugs = self._fetch_slugs()
+                self._posts = self._fetch_posts()
                 self._fetched_at = time.monotonic()
             except (RequestException, ValueError, KeyError) as error:
                 # Never cache a failure. Serve the last good list if there is
@@ -88,17 +94,19 @@ class BlogSitemap:
                 flask.current_app.logger.error(
                     "Blog sitemap fetch failed", exc_info=error
                 )
-                if not self._slugs:
+                if not self._posts:
                     raise ServiceUnavailable("Blog sitemap unavailable")
 
-            return self._slugs
+            return self._posts
 
     def view(self):
         urls = "".join(
-            "  <url><loc>"
-            f"{escape(self.site_url + '/blog/' + quote(slug, safe='%'))}"
-            "</loc></url>\n"
-            for slug in self.slugs()
+            "  <url>"
+            f"<loc>{escape(self.site_url + '/blog/' + quote(slug, safe='%'))}"
+            "</loc>"
+            + (f"<lastmod>{lastmod}</lastmod>" if lastmod else "")
+            + "</url>\n"
+            for slug, lastmod in self.posts()
         )
         xml = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
