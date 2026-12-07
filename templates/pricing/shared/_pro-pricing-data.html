@@ -11,8 +11,7 @@
 {% set tooltips = {
   "self_support": "Self-service access to security maintenance and hardening features, Kernel Livepatch, and systems management tooling. No enterprise support included.",
   "self_support_desktop": "10 years of security maintenance and hardening features, Kernel Livepatch, and systems management tooling. Self-service only, no enterprise support included.",
-  "enterprise_support": "Includes phone and ticket support: break and bug fix with enterprise-grade SLAs. Weekday support: 50% of the 24/7 support price.",
-  "enterprise_support_desktop": "Includes phone and ticket support: break and bug fix with enterprise-grade SLAs. Weekday support is 50% of the 24/7 support price.",
+  "enterprise_support": "Includes phone and ticket support for break and bug fixes with enterprise-grade SLAs. Weekday rates are listed in the support add-ons table.",
   "ceph": "Scaling beyond 576 TB? See our Add-ons section below for storage expansion options."
 } %}
 
@@ -32,16 +31,16 @@
         "name": "Ubuntu Pro (Infra-only)",
         "description": "Comprehensive 10-year security maintenance and compliance tooling for physical servers and core infrastructure. Covers the main OS repository and Canonical’s infrastructure solutions.",
         "prices": [
-          {"price": "$500", "note": "Per machine / year"},
-          {"price": "$1,775", "note": "Infra support per machine / year"}
+          {"product_id": "uai-essential-physical", "note": "Per machine / year"},
+          {"product_id": "uai-advanced-physical", "note": "Infra support per machine / year"}
         ]
       },
       {
         "name": "Ubuntu Pro (Full stack)",
         "description": "Everything in Ubuntu Pro (Infra-only), with coverage extended for packages in the Ubuntu Universe repositories and Canonical’s application solutions.",
         "prices": [
-          {"price": "$500", "note": "Per machine / year"},
-          {"price": "$3,400", "note": "Infra and apps support per machine / year"}
+          {"product_id": "uaia-essential-physical", "note": "Per machine / year"},
+          {"product_id": "uaia-advanced-physical", "note": "Infra and apps support per machine / year"}
         ]
       }
     ],
@@ -51,15 +50,15 @@
     "tab": "Enterprise Desktop",
     "columns": [
       {"title": "Self-support", "tooltip": tooltips.self_support_desktop},
-      {"title": "With 24/7 Enterprise support", "tooltip": tooltips.enterprise_support_desktop}
+      {"title": "With 24/7 Enterprise support", "tooltip": tooltips.enterprise_support}
     ],
     "rows": [
       {
         "name": "Ubuntu Pro Desktop",
         "description": "Enterprise-grade desktop security with 10-years of patching, rebootless kernel updates, and compliance tooling.",
         "prices": [
-          {"price": "$25", "note": "Per machine / year"},
-          {"price": "$300", "note": "Full support per machine / year"}
+          {"product_id": "uai-essential-desktop", "note": "Per machine / year"},
+          {"product_id": "uai-advanced-desktop", "note": "Full support per machine / year"}
         ]
       }
     ],
@@ -200,10 +199,10 @@
     "id": "pro-addon-support",
     "title": "Support",
     "rows": [
-      {"name": "24/7 Support - Desktop", "available_for": "Ubuntu Pro Desktop", "price": "$300"},
-      {"name": "24/7 Support - Infrastructure", "available_for": "Ubuntu Pro Server", "price": "$1,775"},
-      {"name": "24/7 Support - Full stack", "available_for": "Ubuntu Pro Server", "price": "$3,400"},
-      {"name": "Weekday support", "available_for": "Any", "price": "50% of 24/7 price"},
+      {"name": "Desktop support", "available_for": "Ubuntu Pro Desktop", "product_id": "uai-advanced-desktop", "weekday_product_id": "uai-standard-desktop"},
+      {"name": "Infrastructure support", "available_for": "Ubuntu Pro (Infra-only)", "product_id": "uai-advanced-physical", "weekday_product_id": "uai-standard-physical"},
+      {"name": "Infrastructure support", "available_for": "Ubuntu Pro (Full stack)", "product_id": "uio-advanced-physical", "weekday_product_id": "uio-standard-physical"},
+      {"name": "Full-stack support", "available_for": "Ubuntu Pro (Full stack)", "product_id": "uaia-advanced-physical", "weekday_product_id": "uaia-standard-physical"},
       {"name": "Firefighting Support - Infrastructure", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical server", "price": "$3,625"},
       {"name": "Firefighting Support - Apps", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical server", "price": "$6,235"},
       {"name": "Firefighting Support - Full stack", "available_for": "Ubuntu Pro Server", "available_for_detail": "Physical server", "price": "$7,600"}

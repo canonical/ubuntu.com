@@ -28,6 +28,7 @@ from webapp.context import (
     get_careers_role_counts,
     get_json_feed,
     get_navigation,
+    get_pro_annual_prices,
     get_secondary_navigation,
     modify_query,
     month_name,
@@ -470,6 +471,7 @@ def init_handlers(app):
             "split_list": split_list,
             "format_to_id": format_to_id,
             "get_careers_role_counts": get_careers_role_counts,
+            "get_pro_annual_prices": get_pro_annual_prices,
             "announcement_bar": get_announcement_bar_context(),
         }
 

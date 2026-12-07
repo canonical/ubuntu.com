@@ -19,8 +19,12 @@
   {%- endif %}
 {% endmacro %}
 
+{% macro annual_price(prices, product_id) -%}
+  {{ prices.get(product_id, "Price unavailable") }}
+{%- endmacro %}
+
 {#- One panel of the "Subscription plans" tabs -#}
-{% macro plans_panel(plan, panel_id) %}
+{% macro plans_panel(plan, panel_id, prices) %}
   {#- On mobile, each plan becomes a card with its own price headings. -#}
   <div class="grid-row p-pricing-plan-layout u-hide--small">
     <div class="grid-col-2"></div>
@@ -45,7 +49,7 @@
           <div class="p-pricing-plan__column-title u-hide--medium u-hide--large">
             {{ plan_column_title(plan.columns[loop.index0], row_id ~ "-tooltip-" ~ loop.index) }}
           </div>
-          <p class="p-heading--2 u-no-margin--bottom">{{ price.price }}</p>
+          <p class="p-heading--2 u-no-margin--bottom">{{ annual_price(prices, price.product_id) if price.product_id else price.price }}</p>
           <p class="u-text--muted">{{ price.note | safe }}</p>
         </div>
       {% endfor %}
@@ -196,7 +200,7 @@
 {% endmacro %}
 
 {#- The "Add-ons and managed services" tables -#}
-{% macro addons_table() %}
+{% macro addons_table(prices) %}
   {% set nav_items = [] %}
   {% for section in data.addons %}
     {% set _ = nav_items.append({"id": section.id, "text": section.title}) %}
@@ -232,7 +236,12 @@
                       {% if row.available_for_detail %}<span class="p-text--small u-text--muted p-pricing-table__detail">{{ row.available_for_detail }}</span>{% endif %}
                     </td>
                     <td>
-                      {{ row.price }}
+                      {% if row.weekday_product_id %}
+                        24/7: {{ annual_price(prices, row.product_id) }}
+                        <span class="p-pricing-table__detail">Weekday: {{ annual_price(prices, row.weekday_product_id) }}</span>
+                      {% else %}
+                        {{ row.price }}
+                      {% endif %}
                       {% if row.price_link %}
                         <a class="p-text--small p-pricing-table__detail{% if row.price_link.modal %} js-invoke-modal{% endif %}"
                            href="{{ row.price_link.href }}"

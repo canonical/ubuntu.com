@@ -66,10 +66,11 @@
   {% endcall -%}
 
   {#- Subscription plans -#}
+  {% set annual_prices = get_pro_annual_prices() %}
   {% set plan_tabs = [] %}
   {% for plan in data.plans %}
     {% set plan_panel %}
-      {{ plans_panel(plan, "plans-" ~ loop.index) }}
+      {{ plans_panel(plan, "plans-" ~ loop.index, annual_prices) }}
     {% endset %}
     {% set _ = plan_tabs.append({"name": "subscription_plans", "tab_html": plan.tab, "content_html": plan_panel}) %}
   {% endfor %}
@@ -153,7 +154,7 @@
         </div>
       </div>
     </div>
-    {{ addons_table() }}
+    {{ addons_table(annual_prices) }}
   </section>
 
   {% call(slot) vf_logo_section(
