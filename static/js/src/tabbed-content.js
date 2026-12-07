@@ -221,8 +221,6 @@
       // is added to the URL, and a particular tab can be directly linked
       const persistURLHash =
         "true" === tabContainer.getAttribute("data-maintain-hash");
-      const currentHash = window.location.hash;
-
       const tabs = [].slice.call(
         tabContainer.querySelectorAll("[aria-controls]"),
       );
@@ -233,7 +231,8 @@
         attachSequentialTabOrder(tabs);
       }
 
-      if (persistURLHash && currentHash) {
+      const selectFromHash = () => {
+        const currentHash = window.location.hash;
         // The hash is either the id of the content a tab controls, as linked
         // to from other pages, or the id of the tab itself, as added to the
         // URL when a tab is selected
@@ -243,19 +242,28 @@
         } catch {
           // Keep the hash as it is
         }
-        const activeTab = tabs.find(
-          (tab) =>
-            tab.id === hashId ||
-            tab.getAttribute("href") === currentHash ||
-            tab.getAttribute("aria-controls") === hashId,
-        );
+        const activeTab = currentHash
+          ? tabs.find(
+              (tab) =>
+                tab.id === hashId ||
+                tab.getAttribute("href") === currentHash ||
+                tab.getAttribute("aria-controls") === hashId,
+            )
+          : tabs[0];
         if (activeTab) {
           setActiveTab(activeTab, tabs);
-          if (tabContainer.hasAttribute("data-scroll-to-tab")) {
+          if (currentHash && tabContainer.hasAttribute("data-scroll-to-tab")) {
             scrollToTabs(tabContainer);
           }
-          return;
         }
+        return activeTab;
+      };
+
+      if (persistURLHash) {
+        if (tabContainer.hasAttribute("data-scroll-to-tab")) {
+          window.addEventListener("hashchange", selectFromHash);
+        }
+        if (selectFromHash()) return;
       }
 
       setActiveTab(tabs[0], tabs);
@@ -342,9 +350,7 @@
 const handleHashChange = (hash) => {
   const url = new URL(window.location.href);
   url.hash = hash;
-  history.pushState({}, "", url);
-
-  // Update the URL again with the same hash, then go back
-  history.pushState({}, "", url);
-  history.back();
+  if (url.hash !== window.location.hash) {
+    history.pushState({}, "", url);
+  }
 };

@@ -9,8 +9,10 @@ describe("pricing table interactions", () => {
 
   beforeAll(() => {
     document.body.innerHTML = `
-      <button id="server-tab" role="tab" aria-selected="true"></button>
-      <button id="desktop-tab" role="tab" aria-selected="false"></button>
+      <div class="p-pricing-tabs"><div role="tablist">
+        <button id="server-tab" role="tab" aria-selected="true"></button>
+        <button id="desktop-tab" role="tab" aria-selected="false"></button>
+      </div></div>
       <div role="tabpanel" aria-labelledby="server-tab">
         <div data-sticky-tables>
           <div data-sticky-header><span data-sticky-label>Server</span></div>
@@ -29,17 +31,21 @@ describe("pricing table interactions", () => {
     `;
     serverTab = document.getElementById("server-tab");
     desktopTab = document.getElementById("desktop-tab");
-    serverPanel = serverTab.nextElementSibling.nextElementSibling;
+    serverPanel = document.querySelector('[aria-labelledby="server-tab"]');
     desktopPanel = serverPanel.nextElementSibling;
     tooltip = document.querySelector(".p-pricing-tooltip");
     const matches = tooltip.matches.bind(tooltip);
     tooltip.matches = (selector) =>
       selector === ":hover" ? hovered : matches(selector);
     [serverTab, desktopTab].forEach((tab, index) => {
-      tab.addEventListener("click", () => {
+      const select = () => {
+        serverTab.setAttribute("aria-selected", index === 0);
+        desktopTab.setAttribute("aria-selected", index === 1);
         serverPanel.hidden = index !== 0;
         desktopPanel.hidden = index !== 1;
-      });
+      };
+      tab.addEventListener("click", select);
+      tab.addEventListener("focus", select);
     });
     window.matchMedia = jest.fn(() => ({ matches: true }));
     window.scrollTo = jest.fn();
@@ -65,6 +71,11 @@ describe("pricing table interactions", () => {
     expect(serverPanel.hidden).toBe(true);
     expect(window.scrollTo).toHaveBeenCalledTimes(1);
     expect(pushState).not.toHaveBeenCalled();
+    expect(desktopTab.tabIndex).toBe(0);
+    expect(serverTab.tabIndex).toBe(-1);
+    serverTab.focus();
+    expect(serverTab.tabIndex).toBe(0);
+    expect(desktopTab.tabIndex).toBe(-1);
   });
 
   test("follows history fragments without adding history entries", () => {

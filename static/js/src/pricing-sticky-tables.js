@@ -278,6 +278,20 @@ function dismissibleTooltips() {
 }
 
 function init() {
+  document
+    .querySelectorAll('.p-pricing-tabs [role="tablist"]')
+    .forEach((list) => {
+      const tabs = list.querySelectorAll('[role="tab"]');
+      const syncTabStops = () => {
+        tabs.forEach((tab) => {
+          tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1;
+        });
+      };
+      // Vanilla activates tabs on focus and click (including linked-tab clicks).
+      list.addEventListener("focusin", syncTabStops);
+      list.addEventListener("click", syncTabStops);
+      syncTabStops();
+    });
   trackStickyHeader();
   trackStickyTabs();
   dismissibleTooltips();
