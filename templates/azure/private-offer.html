@@ -48,9 +48,10 @@
         </p>
       </div>
       <div class="col" id="private-offer-form">
-        {% with id="4394", returnURL="/azure/thank-you", cta="Get private offer", cta_class="p-button--positive" %}
-          {% include "engage/shared/_en_engage_form.html" %}
-        {% endwith %}
+        {{ load_form("/engage",
+                      formId="4394",
+                      returnUrl="/azure/thank-you",
+                      cta="Get private offer") | safe }}
       </div>
     </div>
   </section>
