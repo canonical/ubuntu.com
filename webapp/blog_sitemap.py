@@ -17,7 +17,7 @@ import flask
 from requests.exceptions import RequestException
 from werkzeug.exceptions import ServiceUnavailable
 
-CACHE_TTL = 3600
+CACHE_TTL = 6 * 3600
 # Largest page size the WordPress REST API accepts
 PER_PAGE = 100
 MAX_WORKERS = 4
