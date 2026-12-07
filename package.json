@@ -1,7 +1,7 @@
 {
   "scripts": {
     "test": "yarn run lint-scss && yarn run lint-python && yarn run lint-llms && yarn run test-python && yarn run test-shell",
-    "test-python": "python3 -m unittest discover tests",
+    "test-python": "python3 -m unittest discover -s tests -t .",
     "test-shell": "for f in tests/shell/*.sh; do bash \"$f\" || exit 1; done",
     "lint-python": "flake8 webapp tests scripts/link_report.py && black --check --line-length 79 webapp tests scripts/link_report.py",
     "lint-llms": "python3 webapp/llms.py lint",
