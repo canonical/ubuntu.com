@@ -79,8 +79,16 @@ $pricing-label-swap-duration: 240ms;
       margin-left: $sph--x-small;
     }
 
+    // In the cards, the information icon sits at the end of the heading
     @media screen and (width < $threshold-4-6-col) {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
       padding: 0;
+
+      .p-pricing-tooltip {
+        margin-left: 0;
+      }
     }
   }
 
