@@ -84,10 +84,9 @@ def canonical_url():
                 continue
             if key in NUMERIC_QUERY_PARAMS and not value.isdecimal():
                 continue
-            if (
-                key in DEFAULT_QUERY_PARAM_VALUES
-                and int(value) == DEFAULT_QUERY_PARAM_VALUES[key]
-            ):
+            if value.isdecimal() and DEFAULT_QUERY_PARAM_VALUES.get(
+                key
+            ) == int(value):
                 continue
             params.append((key, value))
 

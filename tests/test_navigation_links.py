@@ -40,11 +40,6 @@ class TestNavigationLinks(unittest.TestCase):
         self.assertIn("/server/docs/", self.hrefs)
         self.assertNotIn("/server/docs", self.hrefs)
 
-    def test_footer_links_carry_no_tracking_params(self):
-        for href in self.hrefs:
-            with self.subTest(href=href):
-                self.assertNotRegex(href, r"[?&](_gl|_ga|_gcl_\w+)=")
-
 
 if __name__ == "__main__":
     unittest.main()

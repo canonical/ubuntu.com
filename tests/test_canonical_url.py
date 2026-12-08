@@ -54,6 +54,7 @@ class TestCanonicalUrl(unittest.TestCase):
                 "https://ubuntu.com/security/notices?limit=20",
             ),
             ("/blog?page=2", "https://ubuntu.com/blog?page=2"),
+            ("/blog?tag=abc", "https://ubuntu.com/blog?tag=abc"),
             (
                 "/security/notices?offset=10",
                 "https://ubuntu.com/security/notices?offset=10",
