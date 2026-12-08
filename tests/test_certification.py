@@ -25,6 +25,11 @@ class TestCertification(VCRTestCase):
         }
 
     def setUp(self):
+        refresh = patch(
+            "webapp.certified.views.filter_option_cache._start_refresh"
+        )
+        self.refresh = refresh.start()
+        self.addCleanup(refresh.stop)
         app.testing = True
         self.client = app.test_client()
         return super().setUp()
@@ -44,12 +49,17 @@ class TestCertification(VCRTestCase):
             "?q=xps&category=Laptop&category=Desktop&vendor=Dell",
         )
 
-    def test_search_results(self):
+    @patch(
+        "webapp.certified.views.filter_option_cache._read_payload",
+        return_value=None,
+    )
+    def test_search_results(self, _read_payload):
         response = self.client.get(
             "/certified/search"
             "?q=xps&category=Laptop&category=Desktop&vendor=Dell"
         )
         self.assertEqual(response.status_code, 200)
+        self.refresh.assert_called_once()
 
     def test_model_details(self):
         response = self.client.get("/certified/201807-26311")
