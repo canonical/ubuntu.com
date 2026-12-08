@@ -45,7 +45,9 @@
           <div class="p-pricing-plan__column-title u-hide--medium u-hide--large">
             {{ plan_column_title(plan.columns[loop.index0], row_id ~ "-tooltip-" ~ loop.index) }}
           </div>
-          <p class="p-heading--2 u-no-margin--bottom">{{ price.price }}</p>
+          <p class="p-heading--2 u-no-margin--bottom">
+            <span class="u-off-screen">{{ row.name }}, {{ plan.columns[loop.index0].title }}: </span>{{ price.price }}
+          </p>
           <p class="u-text--muted">{{ price.note | safe }}</p>
         </div>
       {% endfor %}
