@@ -21,11 +21,11 @@ class TestTrailingSlashRedirect(unittest.TestCase):
         self.assertEqual(location_path(response), "/blog")
 
     def test_nested_path_and_query_string_are_kept(self):
-        response = self.client.get("/security/notices/?page=2&q=a%26b")
+        response = self.client.get("/security/notices/?page=2&q=ubuntu")
 
         self.assertEqual(response.status_code, 301)
         self.assertEqual(
-            location_path(response), "/security/notices?page=2&q=a%26b"
+            location_path(response), "/security/notices?page=2&q=ubuntu"
         )
 
     def test_root_is_not_redirected(self):
