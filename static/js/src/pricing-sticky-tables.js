@@ -107,8 +107,11 @@ class StickyTable {
           return;
         }
         event.preventDefault();
-        target.setAttribute("tabindex", "-1");
-        target.focus({ preventScroll: true });
+        const category = target.closest("[data-sticky-title]");
+        const focusTarget =
+          category.querySelector('tbody th[scope="row"]') || target;
+        focusTarget.setAttribute("tabindex", "-1");
+        focusTarget.focus({ preventScroll: true });
         if (window.location.hash !== link.hash) {
           history.pushState(null, "", link.hash);
         }
