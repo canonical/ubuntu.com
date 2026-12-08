@@ -49,6 +49,8 @@
       </div>
     </div>
   </div>
+{% elif formData.layout == "compact" %}
+  {% include "/shared/forms/_form-fields-compact.html" %}
 {% else %}
   <section class="p-section--hero">
     <div class="row--50-50">
@@ -67,14 +69,16 @@
   {% include "/shared/forms/_form-fields.html" %}
 {% endif %}
 
-<script nonce="{{ csp_nonce }}">
-  document.querySelector('form[id^="mktoForm_"]').addEventListener('submit', function(event) {
-    dataLayer.push({
-      'event': 'GAEvent',
-      'eventCategory': 'Form',
-      'eventAction': '{{ formPath or "iot" }} contact-us',
-      'eventLabel': '{{ formData.product }}',
-      'eventValue': undefined
+{% if isModal or formData.layout != "compact" %}
+  <script nonce="{{ csp_nonce }}">
+    document.querySelector('form[id^="mktoForm_"]').addEventListener('submit', function(event) {
+      dataLayer.push({
+        'event': 'GAEvent',
+        'eventCategory': 'Form',
+        'eventAction': '{{ formPath or "iot" }} contact-us',
+        'eventLabel': '{{ formData.product }}',
+        'eventValue': undefined
+      });
     });
-  });
-</script>
+  </script>
+{% endif %}
