@@ -473,6 +473,8 @@ def format_cve_mitigation(text):
     # Safe: every prose, heading, and code fragment is escaped via html.escape.
     clean_html = "\n".join(blocks)
     return Markup(clean_html)  # nosec B704
+
+
 def get_cvss_severity(score):
     """
     Map a CVSS base score to its qualitative severity rating.
