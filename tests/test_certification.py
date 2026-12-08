@@ -25,6 +25,11 @@ class TestCertification(VCRTestCase):
         }
 
     def setUp(self):
+        refresh = patch(
+            "webapp.certified.views.filter_option_cache._start_refresh"
+        )
+        self.refresh = refresh.start()
+        self.addCleanup(refresh.stop)
         app.testing = True
         self.client = app.test_client()
         return super().setUp()
@@ -44,12 +49,17 @@ class TestCertification(VCRTestCase):
             "?q=xps&category=Laptop&category=Desktop&vendor=Dell",
         )
 
-    def test_search_results(self):
+    @patch(
+        "webapp.certified.views.filter_option_cache._read_payload",
+        return_value=None,
+    )
+    def test_search_results(self, _read_payload):
         response = self.client.get(
             "/certified/search"
             "?q=xps&category=Laptop&category=Desktop&vendor=Dell"
         )
         self.assertEqual(response.status_code, 200)
+        self.refresh.assert_called_once()
 
     def test_model_details(self):
         response = self.client.get("/certified/201807-26311")
@@ -77,6 +87,15 @@ class TestCertification(VCRTestCase):
     def test_vendor_pages(self):
         response = self.client.get("/certified/search?vendor=HP")
         self.assertEqual(response.status_code, 200)
+
+    def test_legacy_certification_hardware_redirect(self):
+        path = "/certified/certification/hardware/201809-26463"
+
+        response = self.client.get(path)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response.headers.get("Location"), "/certified/201809-26463"
+        )
 
     def test_filters_json(self):
         response = self.client.get("/certified/filters.json")
@@ -213,6 +232,65 @@ class TestCertification(VCRTestCase):
         self.assertIn("&lt;script&gt;", content)
         self.assertIn("&lt;div class=&quot;dangerous&quot;&gt;", content)
         self.assertIn("&lt;img src=", content)
+
+
+class TestCertifiedPlatformDetails(unittest.TestCase):
+    def setUp(self):
+        app.testing = True
+        self.client = app.test_client()
+        self.platform = {
+            "id": 12728,
+            "name": "XPS 13 Plus",
+            "vendor": "Dell",
+            "category": "Laptop",
+            "certificates": {
+                "202112-29802": {
+                    "name": "XPS 13 Plus (Core i7-1280P)",
+                    "releases": ["22.04 LTS"],
+                    "date": "18 July 2022",
+                    "processor": [],
+                    "video": [],
+                    "network": [],
+                    "wireless": [],
+                }
+            },
+        }
+        patcher = patch(
+            "webapp.certified.views.api.certified_platform_details",
+            return_value=self.platform,
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.paths = (
+            "/certified/platforms/12728",
+            "/certified/platforms/12728/22.04%20LTS",
+        )
+
+    def test_vendor_website_link(self):
+        """Test that both platform pages link to the vendor website."""
+        self.platform["website"] = "https://example.com/platform"
+        for path in self.paths:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(
+                    '<a href="https://example.com/platform" '
+                    'class="p-button">Visit vendor website</a>',
+                    response.get_data(as_text=True),
+                )
+
+    def test_vendor_link_hidden_without_website(self):
+        """Test that no vendor link appears without a website."""
+        for fields in ({}, {"website": ""}, {"website": None}):
+            self.platform.pop("website", None)
+            self.platform.update(fields)
+            for path in self.paths:
+                with self.subTest(fields=fields, path=path):
+                    response = self.client.get(path)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertNotIn(
+                        "Visit vendor website", response.get_data(as_text=True)
+                    )
 
 
 def _build_model_release(**overrides):

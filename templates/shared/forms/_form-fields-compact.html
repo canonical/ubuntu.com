@@ -1,46 +1,90 @@
-<!-- MARKETO FORM -->
-<form action="/marketo/submit" method="post" id="mktoForm_{{ id }}">
+{#
+  Compact, single-column form layout for narrow containers such as sidebars.
+  Enabled by setting "layout": "compact" in the form's formData.
+
+  Renders the standard contact fields for the "about-you" fieldset, followed
+  by any text, tel or email fields defined in form-data.json.
+
+  Optional context, passed as extra keyword arguments to load_form():
+  - cta: submit button label (falls back to formData.submitLabel)
+  - showCommentsField: show the "How can Canonical help you?" textarea
+  - noPreselectCountry: don't preselect the user's country
+  - partnerPermission: show the partner marketing opt-in checkbox
+#}
+<form action="/marketo/submit" method="post" id="mktoForm_{{ form_id }}">
   <legend class="u-off-screen">Contact information</legend>
   <ul class="p-list">
-    <li>
-      <label class="is-required" for="firstName">First name:</label>
-      <input required
-             id="firstName"
-             name="firstName"
-             maxlength="255"
-             type="text"
-             value="" />
-    </li>
-    <li>
-      <label class="is-required" for="lastName">Last name:</label>
-      <input required id="lastName" name="lastName" maxlength="255" type="text" />
-    </li>
-    <li>
-      <label class="is-required" for="email">Work email:</label>
-      <input required
-             id="email"
-             name="email"
-             maxlength="255"
-             type="email"
-             pattern="^[^ ]+@[^ ]+\.[a-z]{2,26}$"
-             value="" />
-    </li>
-    <li>
-      <label class="is-required" for="company">Company name:</label>
-      <input required id="company" name="company" maxlength="255" type="text" />
-    </li>
-    <li>
-      <label class="is-required" for="title">Job title:</label>
-      <input required id="title" name="title" maxlength="255" type="text" />
-    </li>
-    <li>
-      <label class="is-required" for="phone">Mobile/cell phone number:</label>
-      <input required id="phone" name="phone" maxlength="255" type="tel" />
-    </li>
+    {% for fieldset in fieldsets %}
+      {% set is_about_you = fieldset.id == "about-you" %}
 
-    {% include "shared/forms/_country.html" %}
+      {% if is_about_you %}
+        <li>
+          <label class="is-required" for="firstName">First name:</label>
+          <input required
+                 id="firstName"
+                 name="firstName"
+                 maxlength="255"
+                 autocomplete="given-name"
+                 type="text" />
+        </li>
+        <li>
+          <label class="is-required" for="lastName">Last name:</label>
+          <input required
+                 id="lastName"
+                 name="lastName"
+                 maxlength="255"
+                 autocomplete="family-name"
+                 type="text" />
+        </li>
+        <li>
+          <label class="is-required" for="email">Work email:</label>
+          <input required
+                 id="email"
+                 name="email"
+                 maxlength="255"
+                 autocomplete="email"
+                 type="email"
+                 pattern="^[^ ]+@[^ ]+\.[a-z]{2,26}$" />
+        </li>
+        <li>
+          <label class="is-required" for="company">Company name:</label>
+          <input required
+                 id="company"
+                 name="company"
+                 maxlength="255"
+                 autocomplete="organization"
+                 type="text" />
+        </li>
+        <li>
+          <label class="is-required" for="title">Job title:</label>
+          <input required
+                 id="title"
+                 name="title"
+                 maxlength="255"
+                 autocomplete="organization-title"
+                 type="text" />
+        </li>
+      {% endif %}
 
-    {% if showCommentsField is defined and showCommentsField %}
+      {% for field in fieldset.fields if field.type in ["text", "tel", "email"] %}
+        <li>
+          <label {% if field.isRequired %}class="is-required"{% endif %}
+                 for="{{ field.id }}">{{ field.label }}:</label>
+          <input {% if field.isRequired %}required{% endif %}
+                 id="{{ field.id }}"
+                 name="{{ field.id }}"
+                 maxlength="255"
+                 {% if field.type in ["tel", "email"] %}autocomplete="{{ field.type }}"{% endif %}
+                 type="{{ field.type }}" />
+        </li>
+      {% endfor %}
+
+      {% if is_about_you %}
+        {% include "shared/forms/_country.html" %}
+      {% endif %}
+    {% endfor %}
+
+    {% if showCommentsField %}
       <li>
         <label for="Comments_from_lead__c">How can Canonical help you?</label>
         <textarea id="Comments_from_lead__c"
@@ -88,7 +132,7 @@
              value="Yes"
              type="hidden" />
     </li>
-    {% if "partner_permission" in metadata %}
+    {% if partnerPermission %}
       <li>
         <label class="p-checkbox">
           <input class="p-checkbox__input"
@@ -106,19 +150,14 @@
       </p>
     </li>
     <li>
-      <button type="submit"
-              class="u-no-margin--bottom p-button--positive {% if cta_class %}{{ cta_class }}{% endif %}">
-        {% if cta %}
-          {{ cta }}
-        {% else %}
-          Download the whitepaper
-        {% endif %}
+      <button type="submit" class="u-no-margin--bottom p-button--positive">
+        {{ cta or formData.submitLabel or "Submit" }}
       </button>
-      <input name="formid" aria-label="formid" value="{{ id }}" type="hidden" />
+      <input name="formid" aria-label="formid" value="{{ form_id }}" type="hidden" />
       <input type="hidden"
              name="returnURL"
              aria-label="returnURL"
-             value="{{ returnURL }}" />
+             value="{{ formData.returnUrl }}" />
       <input type="hidden"
              aria-hidden="true"
              aria-label="hidden field"
@@ -171,4 +210,3 @@
     </li>
   </ul>
 </form>
-<!-- /MARKETO FORM -->

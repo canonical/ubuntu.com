@@ -336,8 +336,6 @@ def get_last_purchase_ids(advantage_mapper, **kwargs):
 
     last_purchase_ids = {}
     for marketplace in SERVICES:
-        if marketplace == "canonical-cube":
-            continue
 
         subscriptions = advantage_mapper.get_account_subscriptions(
             account_id=account_id, marketplace=marketplace
