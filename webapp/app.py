@@ -44,6 +44,7 @@ from canonicalwebteam.form_generator import FormGenerator
 from canonicalwebteam.markdown_response import MarkdownResponse
 
 from webapp import llms
+from webapp.blog_sitemap import build_blog_sitemap
 from webapp.certified.views import certified_routes
 from webapp.constants import CACHE_TTL
 from webapp.handlers import init_handlers
@@ -117,8 +118,6 @@ from webapp.shop.views import (
 from webapp.views import (
     BlogCustomTopic,
     BlogRedirects,
-    BlogSitemapIndex,
-    BlogSitemapPage,
     RoboticsDocsSitemapIndex,
     account_query,
     append_utms_cookie_to_canonical_links,
@@ -648,11 +647,7 @@ app.add_url_rule(
 )
 app.add_url_rule(
     "/blog/sitemap.xml",
-    view_func=BlogSitemapIndex.as_view("sitemap", blog_views=blog_views),
-)
-app.add_url_rule(
-    "/blog/sitemap/<regex('.+'):slug>.xml",
-    view_func=BlogSitemapPage.as_view("sitemap_page", blog_views=blog_views),
+    view_func=build_blog_sitemap(blog_views, "https://ubuntu.com"),
 )
 app.add_url_rule(
     "/blog/<slug>",
