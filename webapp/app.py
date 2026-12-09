@@ -163,6 +163,7 @@ from webapp.views import (
     thank_you,
     unlisted_engage_page,
     build_sitemap_tree,
+    scan_site_pages,
 )
 
 DISCOURSE_API_KEY = get_flask_env("DISCOURSE_API_KEY")
@@ -1450,7 +1451,7 @@ app.add_url_rule("/supermicro", view_func=render_supermicro_blogs)
 # Endpoint for retrieving parsed directory tree
 def get_sitemaps_tree():
     try:
-        tree = directory_parser.scan_directory(
+        tree = scan_site_pages(
             os.getcwd() + "/templates", exclude_paths=DYNAMIC_SITEMAPS
         )
     except Exception as e:

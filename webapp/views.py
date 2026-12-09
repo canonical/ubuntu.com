@@ -34,7 +34,7 @@ from canonicalwebteam.discourse import (
 )
 from canonicalwebteam.search.models import get_search_results
 from canonicalwebteam.search.views import NoAPIKeyError
-from canonicalwebteam.directory_parser import generate_sitemap
+from canonicalwebteam.directory_parser import scan_directory
 from geolite2 import geolite2
 from markupsafe import escape
 from requests import Session
@@ -1862,6 +1862,54 @@ def build_vulnerabilities(security_vulnerabilities):
             sentry_sdk.capture_message(f"Error fetching vulnerabilities: {e}")
 
     return vulnerability
+
+
+# Templates that the directory parser finds but that are not pages at their
+# own URL, so they are left out of sitemap_tree.xml, with what is below them.
+SITEMAP_UNSERVED_PATHS = (
+    # Only routed in development and testing (see webapp/app.py).
+    "/tests",
+    # The template of each article, served at /developer-diaries/<slug>.
+    "/developer-diaries/article",
+)
+
+
+def is_served_page(path):
+    """Whether the site serves the template found at this path.
+
+    Templatefinder never serves a path with a part starting with "_", as
+    those are partials.
+    """
+    if any(part.startswith("_") for part in path.split("/")):
+        return False
+    return not any(
+        path == unserved or path.startswith(unserved + "/")
+        for unserved in SITEMAP_UNSERVED_PATHS
+    )
+
+
+def remove_unserved_pages(node):
+    """Remove the nodes of templates that are not served from the tree."""
+    node["children"] = [
+        remove_unserved_pages(child)
+        for child in node.get("children", [])
+        if is_served_page(child.get("name") or "")
+    ]
+    return node
+
+
+def scan_site_pages(directory_path, exclude_paths=None):
+    """The directory parser's tree of pages, without unserved templates."""
+    return remove_unserved_pages(scan_directory(directory_path, exclude_paths))
+
+
+def generate_sitemap(directory_path, base_url, exclude_paths=None):
+    """Like directory_parser.generate_sitemap, without unserved templates."""
+    return flask.render_template(
+        "sitemap_template.xml",
+        tree=scan_site_pages(directory_path, exclude_paths),
+        base_url=base_url,
+    )
 
 
 def build_sitemap_tree(exclude_paths=None):

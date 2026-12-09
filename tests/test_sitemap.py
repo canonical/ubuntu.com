@@ -4,7 +4,7 @@ import os
 from unittest.mock import patch, MagicMock
 import xml.etree.ElementTree as ET
 from webapp.app import app
-from webapp.views import build_sitemap_tree
+from webapp.views import build_sitemap_tree, remove_unserved_pages
 
 
 class TestSitemap(unittest.TestCase):
@@ -94,6 +94,45 @@ class TestSitemap(unittest.TestCase):
             self.assertIn(
                 url, xml_urls, f"URL {url} not found in sitemap_tree.xml"
             )
+
+    def test_unserved_templates_are_not_in_sitemap(self):
+        """
+        Partials, the test pages and the Developer Diaries article template
+        are not served at their own URL, so they are not in the sitemap
+        """
+        response = self.client.get("/sitemap_tree.xml")
+        body = response.data.decode("utf-8")
+        for path in (
+            "/tests/",
+            "/pro/attach/partials/_confirmation",
+            "/developer-diaries/article",
+        ):
+            self.assertNotIn(f"https://ubuntu.com{path}", body)
+        self.assertIn("<loc>https://ubuntu.com/developer-diaries</loc>", body)
+
+    def test_remove_unserved_pages(self):
+        """
+        Nodes of unserved templates are removed with their children
+        """
+
+        def node(name, *children):
+            return {"name": name, "children": list(children)}
+
+        tree = node(
+            "",
+            node("/pricing", node("/pricing/_table"), node("/pricing/pro")),
+            node("/tests", node("/tests/form")),
+            node("/developer-diaries", node("/developer-diaries/article")),
+            node("/_partials", node("/_partials/card")),
+        )
+        self.assertEqual(
+            remove_unserved_pages(tree),
+            node(
+                "",
+                node("/pricing", node("/pricing/pro")),
+                node("/developer-diaries"),
+            ),
+        )
 
     def test_sitemap_post_unauthorized(self):
         """
