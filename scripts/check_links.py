@@ -1,43 +1,56 @@
 #!/usr/bin/env python3
-"""Check the links on a site with muffet, retrying links that fail.
+"""Check the links on a site with lychee, retrying links that fail.
 
 Usage:
     check_links.py CONFIG URL
 
-CONFIG is a JSON file (see .muffet/) with these keys, all optional:
+The pages of the site are fetched here and the links on them collected; lychee
+then checks every unique link once, reusing connections and limiting the
+requests made to each host. Lychee cannot crawl a site itself.
+
+CONFIG is a JSON file (see .lychee/) with these keys, all optional:
 
     scope                  Only pages whose URL starts with this prefix are
-                           crawled. Defaults to the host of URL.
-    depth                  How many links away from URL pages are still
-                           crawled: with 2, URL and the pages it links to are
-                           crawled, and the links on those are checked but not
+                           fetched for their links. Defaults to URL.
+    sitemap                A sitemap (or sitemap index) listing the pages to
+                           fetch, with URL. Their links are checked but not
                            followed.
-                           Omitted, every page in scope is crawled.
-    rate_limit             Maximum requests per second.
-    timeout                Request timeout in seconds (default 10).
-    max_retries            Muffet's own retries for network errors (default 2).
-    skip_tls_verification  Do not verify TLS certificates.
-    ignore_fragments       Do not check that the #fragment of a link exists
-                           on its page, as LinkChecker did not.
-    accepted_status_codes  Status codes that count as working, in muffet's
-                           syntax (default "200..300").
-    exclude                Regular expressions (Go syntax) of URLs that are
-                           not checked at all.
-    ignore_errors          Regular expressions (Python syntax) of muffet
-                           errors that do not count as a broken link, such as
-                           read timeouts and dropped connections.
+    depth                  Without a sitemap, pages are found by following
+                           links from URL. With a depth of 2, URL and the
+                           pages it links to are fetched, and the links on
+                           those are checked but not followed. Omitted, every
+                           page in scope is fetched.
+    page_concurrency       How many pages are fetched at once (default 4).
+    timeout                Request timeout in seconds (default 20).
+    max_retries            Lychee's retries of a failed request (default 3).
+    insecure               Do not verify TLS certificates.
+    accept                 Status codes that count as working, in lychee's
+                           syntax (default "200..=299").
+    accept_timeouts        Do not count a link that times out as broken.
+    exclude                Regular expressions of URLs that are neither
+                           fetched nor checked. They must mean the same in
+                           Python and in Rust, which plain patterns do.
+    host_concurrency       Requests lychee makes to one host at once
+                           (default 4).
+    host_request_interval  Time between two requests to one host (default
+                           "100ms").
+    ignore_errors          Regular expressions (Python syntax, matched
+                           without regard to case) of lychee errors that do
+                           not count as a broken link, such as dropped
+                           connections.
+    max_cache_age          How long a working link is remembered in
+                           .lycheecache, so that it is not checked again
+                           (default "1d").
 
-Without a depth, muffet crawls the site itself. Links to pages on the same host
-outside the scope are then not checked, as muffet would crawl them too.
+A page that returns an error status is checked by lychee as any other link, so
+it is reported with the pages that link to it (or the sitemap that lists it).
+A page that cannot be fetched at all, because of a network error, is tried
+once more after a short wait; if it fails again, or if URL or the sitemap
+cannot be fetched, the check stops with status 2, as the links on the page
+would otherwise go unchecked.
 
-Links that fail are rechecked on their own up to 3 times with an exponential
-backoff, since some links return a transient error rather than being broken.
-
-A page of a depth-limited check that muffet cannot fetch is tried once more
-after a short wait. If it fails again, the check stops with status 2, as its
-links would otherwise go unchecked.
-
-Progress is printed with timestamps as the check runs.
+Links that fail are checked again twice, after 60 and 120 seconds, since some
+links return a transient error rather than being broken.
 
 Environment:
     LINK_REPORT_PATH   if set, write the links still broken after the last
@@ -48,27 +61,46 @@ error.
 """
 
 import html
-import re
-import http.server
+import http.client
+import itertools
 import json
 import os
+import re
 import subprocess
 import sys
-import threading
+import tempfile
 import time
+import xml.etree.ElementTree as ElementTree
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from urllib.parse import urlsplit, urlunsplit
+from html.parser import HTMLParser
+from urllib.error import HTTPError
+from urllib.parse import urldefrag, urljoin, urlsplit
+from urllib.request import Request, urlopen
 
-MAX_ATTEMPTS = 3
-INITIAL_DELAY = 60
+RECHECK_DELAYS = (60, 120)
+FETCH_ATTEMPTS = 3
+FETCH_RETRY_DELAY = 5
 PAGE_RETRY_DELAY = 10
-# Muffet's default 4 kB buffer is too small for the response headers of many
-# sites, which then fail with "small read buffer".
-BUFFER_SIZE = 16384
-# Linux limits a single command-line argument to 128 kB.
-MAX_PATTERN_LENGTH = 60_000
-GO_REGEX_SPECIAL = set("\\.+*?()|[]{}^$")
-GO_CLASS_SPECIAL = set("\\]^-[")
+PROGRESS_EVERY = 100
+MAX_PAGE_BYTES = 5_000_000
+USER_AGENT = "Mozilla/5.0 (compatible; ubuntu.com link checker)"
+# Status codes that may go away when a page is fetched again.
+TRANSIENT_STATUSES = {429, 500, 502, 503, 504}
+# The attributes whose URLs are checked, as LinkChecker and muffet did.
+LINK_ATTRIBUTES = {
+    "a": "href",
+    "link": "href",
+    "img": "src",
+    "script": "src",
+    "source": "src",
+    "iframe": "src",
+    "video": "src",
+    "audio": "src",
+}
+SKIPPED_SCHEMES = ("mailto:", "tel:", "javascript:", "data:")
+# Line of the first link in the file of links given to lychee.
+FIRST_LINK_LINE = 2
 
 
 def log(message, file=None):
@@ -78,36 +110,53 @@ def log(message, file=None):
 
 
 class CheckError(Exception):
-    """Muffet could not run, rather than finding broken links."""
+    """The check could not run, rather than finding broken links."""
 
 
-def go_escape(text, special=GO_REGEX_SPECIAL):
-    """Escape text for a Go regular expression.
+class Page:
+    """The outcome of fetching a page."""
 
-    Python's re.escape also escapes characters such as spaces, which Go
-    rejects.
-    """
-    return "".join("\\" + c if c in special else c for c in text)
+    def __init__(self, url, status=None, body=None, error=None):
+        self.url = url  # after any redirects
+        self.status = status
+        self.body = body  # bytes, if read
+        self.error = error
+
+    @property
+    def ok(self):
+        return self.status is not None and 200 <= self.status < 300
 
 
-def out_of_scope_pattern(scope):
-    """A Go regex matching URLs on the scope's host but outside its path.
+class LinkParser(HTMLParser):
+    def __init__(self, base):
+        super().__init__()
+        self.base = base
+        self.links = []
 
-    Go regexes have no negative lookahead, so the pattern lists every way a
-    URL can diverge from the scope path.
-    """
-    parts = urlsplit(scope)
-    path = parts.path.rstrip("/")
-    if not path:
-        return None
-    alternatives = ["$", "[?#]"]
-    for i in range(1, len(path)):
-        prefix = go_escape(path[:i])
-        char = go_escape(path[i], GO_CLASS_SPECIAL)
-        alternatives.append(f"{prefix}($|[^{char}])")
-    alternatives.append(go_escape(path) + "[^/?#]")
-    host = go_escape(parts.hostname)
-    return f"^https?://{host}(?:{'|'.join(alternatives)})"
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "base" and attributes.get("href"):
+            self.base = urljoin(self.base, attributes["href"].strip())
+            return
+        value = (attributes.get(LINK_ATTRIBUTES.get(tag, "")) or "").strip()
+        if not value or value.startswith("#"):
+            return
+        if value.lower().startswith(SKIPPED_SCHEMES):
+            return
+        link = without_fragment(urljoin(self.base, value))
+        if link.startswith(("http://", "https://")):
+            self.links.append(link)
+
+
+def without_fragment(url):
+    return urldefrag(url)[0]
+
+
+def extract_links(base, body):
+    """The unique absolute http(s) links on a page, in order."""
+    parser = LinkParser(base)
+    parser.feed(body)
+    return list(dict.fromkeys(parser.links))
 
 
 def in_scope(url, scope):
@@ -124,251 +173,298 @@ def in_scope(url, scope):
     )
 
 
-def exact_patterns(urls):
-    """Go regexes matching exactly these URLs, each short enough to pass."""
-    patterns, current, length = [], [], 0
-    for url in sorted(urls):
-        escaped = go_escape(url)
-        if current and length + len(escaped) > MAX_PATTERN_LENGTH:
-            patterns.append(current)
-            current, length = [], 0
-        current.append(escaped)
-        length += len(escaped) + 1
-    if current:
-        patterns.append(current)
-    return [f"^(?:{'|'.join(group)})$" for group in patterns]
+def fetch(url, timeout, scope=None):
+    """Fetch a page, trying again on network errors and transient statuses.
+
+    With a scope, the body is only read for an HTML page in scope, as only
+    the links of those are collected; without one, it is always read.
+    """
+    page = None
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        page = fetch_once(url, timeout, scope)
+        transient = page.status is None or page.status in TRANSIENT_STATUSES
+        if not transient or attempt == FETCH_ATTEMPTS:
+            return page
+        time.sleep(FETCH_RETRY_DELAY * attempt)
+    return page
 
 
-def base_flags(config):
-    flags = [
-        "--format=json",
-        f"--buffer-size={BUFFER_SIZE}",
-        f"--timeout={config.get('timeout', 10)}",
-        f"--max-retries={config.get('max_retries', 2)}",
-        "--accepted-status-codes="
-        + config.get("accepted_status_codes", "200..300"),
+def fetch_once(url, timeout, scope):
+    request = Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            page = Page(response.geturl(), response.status)
+            is_html = response.headers.get_content_type() == "text/html"
+            if scope is None or (is_html and in_scope(page.url, scope)):
+                page.body = response.read(MAX_PAGE_BYTES)
+            return page
+    except HTTPError as error:
+        return Page(url, error.code, error=str(error))
+    except (OSError, http.client.HTTPException, ValueError) as error:
+        return Page(url, error=str(error) or type(error).__name__)
+
+
+def sitemap_urls(url, timeout, seen=None):
+    """The page URLs listed in a sitemap, following sitemap indexes."""
+    seen = set() if seen is None else seen
+    seen.add(url)
+    page = fetch(url, timeout)
+    if not page.ok:
+        raise CheckError(f"could not fetch {url}: {page.error or page.status}")
+    try:
+        root = ElementTree.fromstring(page.body)
+    except ElementTree.ParseError as error:
+        raise CheckError(
+            f"could not read the sitemap {url}: {error}"
+        ) from error
+    locations = [
+        element.text.strip()
+        for element in root.iter()
+        if element.tag.rpartition("}")[2] == "loc" and element.text
     ]
-    if config.get("rate_limit"):
-        flags.append(f"--rate-limit={config['rate_limit']}")
-    if config.get("skip_tls_verification"):
-        flags.append("--skip-tls-verification")
-    if config.get("ignore_fragments"):
-        flags.append("--ignore-fragments")
+    if root.tag.rpartition("}")[2] != "sitemapindex":
+        return locations
+    urls = []
+    for location in locations:
+        if location not in seen:
+            urls += sitemap_urls(location, timeout, seen)
+    return urls
+
+
+def excluded(url, patterns):
+    return any(pattern.search(url) for pattern in patterns)
+
+
+def collect(config, url):
+    """Fetch the pages of the site and return the links to check.
+
+    Returns a dict mapping each link not yet known to work to the pages it is
+    on, in the order they were found.
+    """
+    scope = config.get("scope", url)
+    timeout = config.get("timeout", 20)
+    patterns = [re.compile(p) for p in config.get("exclude", [])]
+    parents = {}
+
+    def wanted(page_url):
+        return in_scope(page_url, scope) and not excluded(page_url, patterns)
+
+    root = without_fragment(url)
+    level = [root]
+    depth = config.get("depth")
+    if config.get("sitemap"):
+        log(f"Reading the sitemap {config['sitemap']}")
+        listed = sitemap_urls(config["sitemap"], timeout)
+        for page_url in dict.fromkeys(map(without_fragment, listed)):
+            if page_url != root and wanted(page_url):
+                level.append(page_url)
+                parents.setdefault(page_url, []).append(config["sitemap"])
+        depth = 1
+
+    fetched = itertools.count(1)
+
+    def fetch_logged(page_url):
+        page = fetch(page_url, timeout, scope)
+        count = next(fetched)
+        if count % PROGRESS_EVERY == 0:
+            log(f"Fetched {count} page(s)")
+        return page
+
+    working = set()
+    visited = set(level)
+    current_depth = 0
+    with ThreadPoolExecutor(config.get("page_concurrency", 4)) as pool:
+        while level and (depth is None or current_depth < depth):
+            log(f"Fetching {len(level)} page(s) at depth {current_depth}")
+            next_level = []
+            pages = list(pool.map(fetch_logged, level))
+            pages = retry_unreachable(level, pages, timeout, scope, root)
+            for page_url, page in zip(level, pages):
+                if not page.ok:
+                    # Lychee checks it with the other links.
+                    continue
+                working.add(page_url)
+                if page.body is None:
+                    continue
+                body = page.body.decode("utf-8", errors="replace")
+                for link in extract_links(page.url, body):
+                    if excluded(link, patterns):
+                        continue
+                    parents.setdefault(link, []).append(page_url)
+                    if link not in visited and wanted(link):
+                        visited.add(link)
+                        next_level.append(link)
+            level = next_level
+            current_depth += 1
+
+    return {
+        link: pages for link, pages in parents.items() if link not in working
+    }
+
+
+def retry_unreachable(urls, pages, timeout, scope, root):
+    """Fetch the pages that had network errors again, or raise CheckError."""
+    unreachable = [
+        i
+        for i, page in enumerate(pages)
+        if page.status is None or (urls[i] == root and not page.ok)
+    ]
+    if not unreachable:
+        return pages
+    log(
+        f"Fetching {len(unreachable)} page(s) again in {PAGE_RETRY_DELAY}s",
+        file=sys.stderr,
+    )
+    time.sleep(PAGE_RETRY_DELAY)
+    pages = list(pages)
+    for i in unreachable:
+        pages[i] = page = fetch(urls[i], timeout, scope)
+        if page.status is None or (urls[i] == root and not page.ok):
+            raise CheckError(
+                f"could not fetch {urls[i]}: {page.error or page.status}"
+            )
+    return pages
+
+
+def lychee_flags(config):
+    flags = [
+        "--no-progress",
+        "--format=json",
+        f"--timeout={config.get('timeout', 20)}",
+        f"--max-retries={config.get('max_retries', 3)}",
+        f"--accept={config.get('accept', '200..=299')}",
+        f"--host-concurrency={config.get('host_concurrency', 4)}",
+        "--host-request-interval="
+        + config.get("host_request_interval", "100ms"),
+        "--exclude-all-private",
+    ]
+    if config.get("insecure"):
+        flags.append("--insecure")
     for pattern in config.get("exclude", []):
         flags.append(f"--exclude={pattern}")
     return flags
 
 
-def run_muffet(url, flags):
-    """Run muffet and return its JSON results, a list of pages.
+def cache_flags(config):
+    """Remember working links between runs. Failures are always checked."""
+    return [
+        "--cache",
+        f"--max-cache-age={config.get('max_cache_age', '1d')}",
+        "--cache-exclude-status=400..",
+    ]
 
-    Muffet exits 1 both for broken links and when it cannot run at all; only
-    in the first case does it print its results.
+
+def run_lychee(urls, flags, accept_timeouts=False, ignored=()):
+    """Check `urls` with lychee and return the failures by URL.
+
+    Lychee is given the URLs as the links of an HTML file, one per line, so
+    the line it reports for a failure gives back the URL as it was found,
+    whatever lychee did to normalise it.
     """
-    process = subprocess.run(
-        ["muffet", *flags, url], capture_output=True, text=True
-    )
-    try:
-        results = json.loads(process.stdout)
-    except ValueError:
-        results = None
-    if process.returncode not in (0, 1) or not isinstance(results, list):
-        raise CheckError(process.stderr.strip() or "muffet printed no results")
-    return results
+    with tempfile.TemporaryDirectory() as directory:
+        links_path = os.path.join(directory, "links.html")
+        output_path = os.path.join(directory, "result.json")
+        with open(links_path, "w") as f:
+            f.write("<!doctype html>\n")
+            for url in urls:
+                f.write(f'<a href="{html.escape(url)}"></a>\n')
+        process = subprocess.run(
+            ["lychee", *flags, f"--output={output_path}", links_path],
+            capture_output=True,
+            text=True,
+        )
+        # Lychee exits 2 when it finds broken links.
+        if process.returncode not in (0, 2):
+            raise CheckError(process.stderr.strip() or "lychee failed")
+        try:
+            with open(output_path) as f:
+                result = json.load(f)
+        except (OSError, ValueError) as error:
+            raise CheckError(f"lychee printed no results: {error}") from error
+
+    maps = ["error_map"] if accept_timeouts else ["error_map", "timeout_map"]
+    failures = {}
+    for name in maps:
+        for entries in (result.get(name) or {}).values():
+            for entry in entries:
+                text = failure_text(entry.get("status", {}))
+                if not any(pattern.search(text) for pattern in ignored):
+                    failures[original_url(entry, urls)] = text
+    return failures
+
+
+def original_url(entry, urls):
+    line = (entry.get("span") or {}).get("line")
+    index = line - FIRST_LINK_LINE if isinstance(line, int) else -1
+    if 0 <= index < len(urls):
+        return urls[index]
+    return entry["url"]
+
+
+def failure_text(status):
+    text = status.get("text") or "error"
+    details = status.get("details")
+    if details and details not in text:
+        return f"{text}: {details}"
+    return text
 
 
 def ignored_errors(config):
-    return [re.compile(p) for p in config.get("ignore_errors", [])]
+    return [
+        re.compile(pattern, re.IGNORECASE)
+        for pattern in config.get("ignore_errors", [])
+    ]
 
 
-def record(results, failures, successes=None, ignored=()):
-    """Add the failures of muffet's results to `failures`.
-
-    `failures` maps each broken URL to its error and the pages it is on.
-    Errors matching a pattern in `ignored` are left out.
-    """
-    for page in results:
-        for link in page.get("links", []):
-            if "error" in link:
-                if any(p.search(link["error"]) for p in ignored):
-                    continue
-                entry = failures.setdefault(
-                    link["url"], {"result": link["error"], "parents": []}
-                )
-                if page["url"] not in entry["parents"]:
-                    entry["parents"].append(page["url"])
-            elif successes is not None:
-                successes.add(link["url"])
-
-
-def crawl(config, url):
-    """Check every page in scope and return the links that failed."""
-    flags = base_flags(config)
-    pattern = out_of_scope_pattern(config.get("scope", url))
-    if pattern:
-        flags.append(f"--exclude={pattern}")
-    failures = {}
-    log(f"Crawling {config.get('scope', url)} from {url}")
-    results = run_muffet(url, flags)
-    record(results, failures, ignored=ignored_errors(config))
-    log(f"Checked {len(results)} page(s) with broken links")
-    return failures
-
-
-def crawl_to_depth(config, url, depth):
-    """Check the pages up to `depth` links from `url` one at a time.
-
-    Muffet cannot limit how deep it crawls, so each page is checked with
-    --one-page-only. Links that already worked are excluded from the later
-    pages, so links shared by every page, like the navigation, are checked
-    once. Broken links are checked again on each page, so that the report has
-    every page they are on.
-    """
-    scope = config.get("scope", url)
-    flags = base_flags(config) + ["--one-page-only", "--verbose"]
-    failures, successes = {}, set()
-    ignored = ignored_errors(config)
-    visited = {urlunsplit(urlsplit(url)._replace(fragment=""))}
-    level = [url]
-    for current_depth in range(depth):
-        next_level = []
-        log(f"Checking {len(level)} page(s) at depth {current_depth}")
-        for index, page in enumerate(level, 1):
-            log(f"[{index}/{len(level)}] {page}")
-            excludes = [f"--exclude={p}" for p in exact_patterns(successes)]
-            checked_before = set(successes)
-            results = check_page(page, flags + excludes, url)
-            if results is None:
-                continue
-            record(results, failures, successes, ignored)
-            if current_depth + 1 == depth:
-                continue
-            for link in sorted(successes - checked_before):
-                page_url = urlunsplit(urlsplit(link)._replace(fragment=""))
-                if page_url not in visited and in_scope(page_url, scope):
-                    visited.add(page_url)
-                    next_level.append(page_url)
-        level = next_level
-    return failures
-
-
-def check_page(page, flags, root):
-    """Run muffet on one page, trying a page other than `root` twice.
-
-    Returns None for a page that has no links to check, like a PDF.
-    """
-    try:
-        return run_muffet(page, flags)
-    except CheckError as error:
-        if "invalid content type" in str(error):
-            return None
-        if page == root:
-            raise
-        log(
-            f"Retrying {page} in {PAGE_RETRY_DELAY}s: {error}", file=sys.stderr
-        )
-    time.sleep(PAGE_RETRY_DELAY)
-    try:
-        return run_muffet(page, flags)
-    except CheckError as error:
-        if "invalid content type" in str(error):
-            return None
-        raise CheckError(f"could not check {page}: {error}") from error
-
-
-class LinkPageHandler(http.server.BaseHTTPRequestHandler):
-    body = b""
-
-    def do_GET(self):
-        if self.path != "/":
-            self.send_error(404)
-            return
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(self.body)))
-        self.end_headers()
-        self.wfile.write(self.body)
-
-    def log_message(self, *args):
-        pass
-
-
-def recheck(config, urls):
-    """Check `urls` on their own and return the errors of those still broken.
-
-    Muffet checks the links of a page, so the URLs are served as the links of
-    a local page.
-    """
-    links = "".join(f'<a href="{html.escape(url)}"></a>\n' for url in urls)
-    handler = type(
-        "Handler",
-        (LinkPageHandler,),
-        {"body": f"<!doctype html><title>Links</title>\n{links}".encode()},
-    )
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        flags = base_flags(config) + ["--one-page-only"]
-        page = f"http://127.0.0.1:{server.server_address[1]}/"
-        still_broken = {}
-        record(
-            run_muffet(page, flags),
-            still_broken,
-            ignored=ignored_errors(config),
-        )
-        return still_broken
-    finally:
-        server.shutdown()
-        server.server_close()
-
-
-def write_report(failures, path):
+def write_report(failures, parents, path):
     report = [
-        {"url": url, "result": entry["result"], "parents": entry["parents"]}
-        for url, entry in failures.items()
+        {"url": url, "result": result, "parents": parents.get(url, [])}
+        for url, result in sorted(failures.items())
     ]
     with open(path, "w") as f:
         json.dump(report, f, indent=2)
 
 
 def check(config, url):
-    depth = config.get("depth")
-    if depth is None:
-        failures = crawl(config, url)
-    else:
-        failures = crawl_to_depth(config, url, depth)
+    parents = collect(config, url)
+    urls = list(parents)
+    if not urls:
+        log("No links to check.")
+        return 0
+    log(f"Checking {len(urls)} link(s) with lychee")
+    flags = lychee_flags(config)
+    options = {
+        "accept_timeouts": config.get("accept_timeouts", False),
+        "ignored": ignored_errors(config),
+    }
+    failures = run_lychee(urls, flags + cache_flags(config), **options)
 
     if not failures:
         log("No broken links found.")
         return 0
 
     log(f"First pass found {len(failures)} broken link(s)")
-    delay = INITIAL_DELAY
-    for attempt in range(1, MAX_ATTEMPTS + 1):
+    for attempt, delay in enumerate(RECHECK_DELAYS, 1):
         log(
-            f"Attempt {attempt}/{MAX_ATTEMPTS}: rechecking "
-            f"{len(failures)} link(s) after {delay}s"
+            f"Recheck {attempt}/{len(RECHECK_DELAYS)}: checking "
+            f"{len(failures)} link(s) again after {delay}s"
         )
         time.sleep(delay)
-        still_broken = recheck(config, sorted(failures))
-        failures = {
-            url: dict(entry, result=still_broken[url]["result"])
-            for url, entry in failures.items()
-            if url in still_broken
-        }
+        failures = run_lychee(sorted(failures), flags, **options)
         if not failures:
-            log(f"All remaining links resolved on attempt {attempt}.")
+            log(f"All remaining links resolved on recheck {attempt}.")
             return 0
-        delay *= 2
 
-    log(f"{len(failures)} link(s) still broken after {MAX_ATTEMPTS} attempts:")
-    for url, entry in sorted(failures.items()):
-        print(f"{url} ({entry['result']})", flush=True)
+    log(f"{len(failures)} link(s) still broken:")
+    for broken, result in sorted(failures.items()):
+        pages = parents.get(broken, [])
+        on = f" on {pages[0]}" if pages else ""
+        more = f" and {len(pages) - 1} other page(s)" if len(pages) > 1 else ""
+        print(f"{broken} ({result}){on}{more}", flush=True)
     report_path = os.environ.get("LINK_REPORT_PATH")
     if report_path:
         try:
-            write_report(failures, report_path)
+            write_report(failures, parents, report_path)
         except OSError as error:
             print(
                 f"Could not write the link report to {report_path}: {error}",
@@ -385,6 +481,8 @@ def main(argv):
     try:
         with open(config_path) as f:
             config = json.load(f)
+        for pattern in config.get("exclude", []):
+            re.compile(pattern)
         ignored_errors(config)
     except (OSError, ValueError, re.error) as error:
         print(
@@ -395,7 +493,7 @@ def main(argv):
     try:
         return check(config, url)
     except CheckError as error:
-        print(f"Muffet failed unexpectedly: {error}", file=sys.stderr)
+        print(f"The link check failed: {error}", file=sys.stderr)
         return 2
 
 

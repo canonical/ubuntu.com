@@ -1,9 +1,8 @@
 {
   "scope": "https://ubuntu.com/kubernetes/charmed-k8s/docs",
-  "rate_limit": 5,
   "timeout": 20,
-  "ignore_fragments": true,
-  "accepted_status_codes": "200..300,401,403,500,502,503,504",
+  "accept": "200..=299,401,403,500,502,503,504",
+  "accept_timeouts": true,
   "exclude": [
     "https://res\\.cloudinary\\.com",
     "http://snap-proxy\\.example\\.com",
@@ -18,9 +17,9 @@
   ],
   "ignore_errors": [
     "connection reset",
+    "connection closed",
     "closed connection",
     "broken pipe",
-    "\\bEOF\\b",
-    "fasthttp: timeout"
+    "\\bEOF\\b"
   ]
 }

@@ -215,7 +215,7 @@ Percy runs visual regression snapshots on PRs and on every merge to `main`, but 
 
 ### Link checker notifications
 
-When the `Links on ubuntu.com live` workflow still finds broken links after its retries, `scripts/check_links.py` (which runs [muffet](https://github.com/raviqqe/muffet) with the configs in `.muffet/`) writes a report of them and the pages they are on. `scripts/notify-dead-links.sh` sends it to [webbot](https://github.com/canonical/webteam-webbot), which reads the "Page owner" row of each page's copydoc (the `<meta name="copydoc">` tag), sends the owner a direct message, and lists the copydocs whose owner it could not find in `web-alerts`.
+When the `Links on ubuntu.com live` workflow still finds broken links after its retries, `scripts/check_links.py` (which collects the links on the site's pages and checks them with [lychee](https://github.com/lycheeverse/lychee), using the configs in `.lychee/`) writes a report of them and the pages they are on. `scripts/notify-dead-links.sh` sends it to [webbot](https://github.com/canonical/webteam-webbot), which reads the "Page owner" row of each page's copydoc (the `<meta name="copydoc">` tag), sends the owner a direct message, and lists the copydocs whose owner it could not find in `web-alerts`.
 
 The workflow needs two repository secrets, `BOT_DEAD_LINKS_URL` (the webbot `/webhooks/dead-links` URL) and `BOT_DEAD_LINKS_TOKEN`. Without them the step does nothing.
 

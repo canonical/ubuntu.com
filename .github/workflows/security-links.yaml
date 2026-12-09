@@ -19,13 +19,25 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install muffet
-        run: |
-          go install github.com/raviqqe/muffet/v2@v2.11.10
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Install lychee
+        run: bash scripts/install-lychee.sh
 
-      - name: Run muffet with retry for transient failures
-        run: python3 scripts/check_links.py .muffet/security-links.json https://ubuntu.com/security
+      - name: Restore the link cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lycheecache
+          key: lychee-security-links-${{ github.run_id }}
+          restore-keys: lychee-security-links-
+
+      - name: Check links with retry for transient failures
+        run: python3 scripts/check_links.py .lychee/security-links.json https://ubuntu.com/security
+
+      - name: Save the link cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lycheecache
+          key: lychee-security-links-${{ github.run_id }}
 
       - name: Send message on failure
         if: failure()

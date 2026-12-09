@@ -1,9 +1,10 @@
 {
   "scope": "https://ubuntu.com/blog",
-  "rate_limit": 5,
+  "sitemap": "https://ubuntu.com/blog/sitemap.xml",
+  "page_concurrency": 8,
   "timeout": 20,
-  "ignore_fragments": true,
-  "accepted_status_codes": "200..300,401,403,503,504",
+  "accept": "200..=299,401,403,503,504",
+  "accept_timeouts": true,
   "exclude": [
     "https://res\\.cloudinary\\.com",
     "q_auto",
@@ -17,9 +18,9 @@
   ],
   "ignore_errors": [
     "connection reset",
+    "connection closed",
     "closed connection",
     "broken pipe",
-    "\\bEOF\\b",
-    "fasthttp: timeout"
+    "\\bEOF\\b"
   ]
 }
