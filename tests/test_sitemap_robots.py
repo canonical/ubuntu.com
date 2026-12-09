@@ -7,8 +7,9 @@ from xml.etree import ElementTree
 
 # Local
 from webapp import sitemap_filter
-from webapp.app import app
+from webapp.app import app, blog_views
 from webapp.sitemap_filter import RobotsRules, is_listable, robots_rules
+from tests.test_blog_sitemap import FakeResponse, sitemap_urls
 
 ROOT = Path(__file__).parent.parent
 SITE = "https://ubuntu.com"
@@ -162,6 +163,29 @@ class TestAdvertisedSitemapsAreCrawlable(unittest.TestCase):
                 if robots_rules().blocked_for_any_group(path)
             ),
             [],
+        )
+
+
+class TestBlogSitemapRobots(unittest.TestCase):
+    def setUp(self):
+        app.testing = True
+        self.client = app.test_client()
+        self.sitemap = app.view_functions["blog_sitemap"].sitemap
+        self.sitemap.clear_cache()
+        self.addCleanup(self.sitemap.clear_cache)
+
+    def test_slugs_blocked_by_a_robots_prefix_are_omitted(self):
+        slugs = ["thank-you-cc", "searching-in-the-dash", "ordinary-post"]
+        patch = mock.patch.object(
+            blog_views.api, "request", return_value=FakeResponse(slugs)
+        )
+        patch.start()
+        self.addCleanup(patch.stop)
+
+        response = self.client.get("/blog/sitemap.xml")
+
+        self.assertEqual(
+            sitemap_urls(response), [f"{SITE}/blog/ordinary-post"]
         )
 
 
