@@ -28,41 +28,43 @@
     title_text="Ubuntu Pro pricing",
     layout="50/50",
     blocks=[
-    {
-    "type": "description",
-    "padding": "shallow",
-    "item": {
-    "type": "text",
-    "content": "Evaluate Ubuntu Pro pricing and get comprehensive open source security, compliance, and support. Find the subscription that fits your needs."
-    }
-    },
-    {
-    "type": "cta-block",
-    "item": {
-    "primary": {
-    "content_html": "Get in touch",
-    "attrs": {
-    "href": "/support/contact-us"
-    }
-    },
-    "secondaries": [
-    {
-    "content_html": "Subscribe now",
-    "attrs": {
-    "href": "/pro/subscribe"
-    }
-    }
-    ],
-    "link": {
-    "content_html": "Start a free trial",
-    "attrs": {
-    "href": "/pro/free-trial"
-    }
-    }
-    }
-    }
+      {
+        "type": "description",
+        "padding": "shallow",
+        "item": {
+          "type": "text",
+          "content": "Evaluate Ubuntu Pro pricing and get comprehensive open source security, compliance, and support. Find the subscription that fits your needs."
+        }
+      },
+      {
+        "type": "cta-block",
+        "item": {
+          "primary": {
+            "content_html": "Get in touch",
+            "attrs": {
+              "href": "/support/contact-us",
+              "class": "js-invoke-modal",
+              "aria-controls": "pricing-contact-modal"
+            }
+          },
+          "secondaries": [
+            {
+              "content_html": "Subscribe now",
+              "attrs": {
+                "href": "/pro/subscribe"
+              }
+            }
+          ],
+          "link": {
+            "content_html": "Start a free trial",
+            "attrs": {
+              "href": "/pro/free-trial"
+            }
+          }
+        }
+      }
     ]
-    ) -%}
+  ) -%}
   {% endcall -%}
 
   {#- Subscription plans -#}
@@ -95,13 +97,13 @@
 
   {{ vf_basic_section(title={"text": "Looking for Ubuntu Pro on public clouds?"},
     items=[
-    {
-    "type": "description",
-    "item": {
-    "type": "html",
-    "content": "<p>Ubuntu Pro on public clouds is metered by the hour and charged through your cloud provider’s bill. Pricing is based on the underlying compute, typically between 3–4.5% of its list price. For exact rates, please refer to the pricing pages for <a href=\"/aws/pro\">AWS</a>, <a href=\"/azure/pro\">Azure</a> and <a href=\"/gcp/pro\">GCP</a>. You can also deprecate your public cloud committed spend with Ubuntu Pro.</p>"
-    }
-    }
+      {
+        "type": "description",
+        "item": {
+          "type": "html",
+          "content": "<p>Ubuntu Pro on public clouds is metered by the hour and charged through your cloud provider’s bill. Pricing is based on the underlying compute, typically between 3–4.5% of its list price. For exact rates, please refer to the pricing pages for <a href=\"/aws/pro\">AWS</a>, <a href=\"/azure/pro\">Azure</a> and <a href=\"/gcp/pro\">GCP</a>. You can also deprecate your public cloud committed spend with Ubuntu Pro.</p>"
+        }
+      }
     ]) }}
 
   {#- What's covered -#}
@@ -125,9 +127,9 @@
             Ubuntu Pro covers Canonical’s complete open source portfolio, including infrastructure automation, scalable storage, private and edge clouds, container orchestration, and applications.
           </p>
           {{ vf_cta_block(link={
-                    "content_html": "Explore the portfolio lifecycle on our release cycle page",
-                    "attrs": {"href": "/about/release-cycle"}
-                    }) }}
+            "content_html": "Explore the portfolio lifecycle on our release cycle page",
+            "attrs": {"href": "/about/release-cycle"}
+          }) }}
         </div>
       </div>
     </div>
@@ -159,93 +161,95 @@
   {% call(slot) vf_logo_section(
     title={"text": "Companies that trust Ubuntu Pro"},
     blocks=[
-    {
-    "type": "logo-block",
-    "item": {
-    "logos": [
-    image(url="https://assets.ubuntu.com/v1/46ab4799-launchdarkly_logo_pricing.png",
-    alt="LaunchDarkly",
-    attrs={"title": "LaunchDarkly"},
-    width="633",
-    height="312",
-    hi_def=True,
-    loading="lazy",
-    output_mode="attrs"),
-    image(url="https://assets.ubuntu.com/v1/a83c82d7-lucid_logo_pricing.png",
-    alt="Lucid",
-    attrs={"title": "Lucid"},
-    width="252",
-    height="312",
-    hi_def=True,
-    loading="lazy",
-    output_mode="attrs"),
-    image(url="https://assets.ubuntu.com/v1/dc858358-airlock_logo_pricing.png",
-    alt="Airlock Digital",
-    attrs={"title": "Airlock Digital"},
-    width="348",
-    height="312",
-    hi_def=True,
-    loading="lazy",
-    output_mode="attrs"),
-    image(url="https://assets.ubuntu.com/v1/8ed18af0-grundium_logo_pricing.png",
-    alt="Grundium",
-    attrs={"title": "Grundium"},
-    width="533",
-    height="312",
-    hi_def=True,
-    loading="lazy",
-    output_mode="attrs"),
-    image(url="https://assets.ubuntu.com/v1/736b15dc-tenable_logo_pricing.png",
-    alt="Tenable",
-    attrs={"title": "Tenable"},
-    width="339",
-    height="312",
-    hi_def=True,
-    loading="lazy",
-    output_mode="attrs"),
-    image(url="https://assets.ubuntu.com/v1/5c3c49b1-acquia_logo_pricing.png",
-    alt="Acquia",
-    attrs={"title": "Acquia"},
-    width="270",
-    height="312",
-    hi_def=True,
-    loading="lazy",
-    output_mode="attrs"),
-    image(url="https://assets.ubuntu.com/v1/cf4bde95-vmware_logo_pricing.png",
-    alt="VMware",
-    attrs={"title": "VMware"},
-    width="322",
-    height="312",
-    hi_def=True,
-    loading="lazy",
-    output_mode="attrs")
+      {
+        "type": "logo-block",
+        "item": {
+          "logos": [
+            image(url="https://assets.ubuntu.com/v1/46ab4799-launchdarkly_logo_pricing.png",
+              alt="LaunchDarkly",
+              attrs={"title": "LaunchDarkly"},
+              width="633",
+              height="312",
+              hi_def=True,
+              loading="lazy",
+              output_mode="attrs"),
+            image(url="https://assets.ubuntu.com/v1/a83c82d7-lucid_logo_pricing.png",
+              alt="Lucid",
+              attrs={"title": "Lucid"},
+              width="252",
+              height="312",
+              hi_def=True,
+              loading="lazy",
+              output_mode="attrs"),
+            image(url="https://assets.ubuntu.com/v1/dc858358-airlock_logo_pricing.png",
+              alt="Airlock Digital",
+              attrs={"title": "Airlock Digital"},
+              width="348",
+              height="312",
+              hi_def=True,
+              loading="lazy",
+              output_mode="attrs"),
+            image(url="https://assets.ubuntu.com/v1/8ed18af0-grundium_logo_pricing.png",
+              alt="Grundium",
+              attrs={"title": "Grundium"},
+              width="533",
+              height="312",
+              hi_def=True,
+              loading="lazy",
+              output_mode="attrs"),
+            image(url="https://assets.ubuntu.com/v1/736b15dc-tenable_logo_pricing.png",
+              alt="Tenable",
+              attrs={"title": "Tenable"},
+              width="339",
+              height="312",
+              hi_def=True,
+              loading="lazy",
+              output_mode="attrs"),
+            image(url="https://assets.ubuntu.com/v1/5c3c49b1-acquia_logo_pricing.png",
+              alt="Acquia",
+              attrs={"title": "Acquia"},
+              width="270",
+              height="312",
+              hi_def=True,
+              loading="lazy",
+              output_mode="attrs"),
+            image(url="https://assets.ubuntu.com/v1/cf4bde95-vmware_logo_pricing.png",
+              alt="VMware",
+              attrs={"title": "VMware"},
+              width="322",
+              height="312",
+              hi_def=True,
+              loading="lazy",
+              output_mode="attrs")
+          ]
+        }
+      }
     ]
-    }
-    }
-    ]
-    ) -%}
+  ) -%}
   {% endcall -%}
 
   {{ vf_basic_section(title={"text": "Education, Research, and Academia"},
     items=[
-    {
-    "type": "description",
-    "item": {
-    "type": "text",
-    "content": "Canonical offers Ubuntu Pro at a discount for approved institutions, such as schools, research and academia."
-    }
-    },
-    {
-    "type": "cta-block",
-    "item": {
-    "primary": {
-    "content_html": "Get in touch",
-    "attrs": {
-    "href": "/support/contact-us"
-    }
-    }
-    }
-    }
+      {
+        "type": "description",
+        "item": {
+          "type": "text",
+          "content": "Canonical offers Ubuntu Pro at a discount for approved institutions, such as schools, research and academia."
+        }
+      },
+      {
+        "type": "cta-block",
+        "item": {
+          "primary": {
+            "content_html": "Get in touch",
+            "attrs": {
+              "href": "/support/contact-us",
+              "class": "js-invoke-modal",
+              "aria-controls": "pricing-contact-modal"
+            }
+          }
+        }
+      }
     ]) }}
 
   {% call(slot) vf_cta_section(
@@ -253,35 +257,35 @@
     variant="block",
     layout="100",
     blocks=[
-    {
-    "type": "cta",
-    "item": {
-    "primary": {
-    "content_html": "Contact us",
-    "attrs": {
-    "href": "/pricing/pro#get-in-touch",
-    "class": "js-invoke-modal",
-    "aria-controls": "pricing-contact-modal"
-    }
-    },
-    "secondaries": [
-    {
-    "content_html": "Subscribe now",
-    "attrs": {
-    "href": "/pro/subscribe"
-    }
-    }
-    ],
-    "link": {
-    "content_html": "Buy on public clouds",
-    "attrs": {
-    "href": "/cloud/public-cloud"
-    }
-    }
-    }
-    }
+      {
+        "type": "cta",
+        "item": {
+          "primary": {
+            "content_html": "Contact us",
+            "attrs": {
+              "href": "/contact-us",
+              "class": "js-invoke-modal",
+              "aria-controls": "pricing-contact-modal"
+            }
+          },
+          "secondaries": [
+            {
+              "content_html": "Subscribe now",
+              "attrs": {
+                "href": "/pro/subscribe"
+              }
+            }
+          ],
+          "link": {
+            "content_html": "Buy on public clouds",
+            "attrs": {
+              "href": "/cloud/public-cloud"
+            }
+          }
+        }
+      }
     ]
-    ) -%}
+  ) -%}
   {% endcall -%}
 
   <script nonce="{{ csp_nonce }}"
