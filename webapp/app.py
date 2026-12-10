@@ -45,6 +45,7 @@ from canonicalwebteam.markdown_response import MarkdownResponse
 
 from webapp import llms
 from webapp.blog_sitemap import build_blog_sitemap
+from webapp.sitemap_filter import scan_sitemap_tree
 from webapp.certified.views import certified_routes
 from webapp.constants import CACHE_TTL
 from webapp.handlers import init_handlers
@@ -1433,7 +1434,7 @@ app.add_url_rule("/supermicro", view_func=render_supermicro_blogs)
 # Endpoint for retrieving parsed directory tree
 def get_sitemaps_tree():
     try:
-        tree = directory_parser.scan_directory(
+        tree = scan_sitemap_tree(
             os.getcwd() + "/templates", exclude_paths=DYNAMIC_SITEMAPS
         )
     except Exception as e:
