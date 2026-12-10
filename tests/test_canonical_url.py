@@ -41,6 +41,50 @@ class TestCanonicalUrl(unittest.TestCase):
             "https://ubuntu.com/about",
         )
 
+    def test_first_page_canonicalises_to_the_base_url(self):
+        for path, expected in (
+            ("/blog?page=1", "https://ubuntu.com/blog"),
+            ("/engage?page=01", "https://ubuntu.com/engage"),
+            (
+                "/security/notices?offset=0",
+                "https://ubuntu.com/security/notices",
+            ),
+            (
+                "/security/notices?offset=0&limit=20",
+                "https://ubuntu.com/security/notices?limit=20",
+            ),
+            ("/blog?page=2", "https://ubuntu.com/blog?page=2"),
+            ("/blog?tag=abc", "https://ubuntu.com/blog?tag=abc"),
+            (
+                "/security/notices?offset=10",
+                "https://ubuntu.com/security/notices?offset=10",
+            ),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(canonical_for(path), expected)
+
+    def test_contact_form_and_careers_filter_variants_use_the_base_url(self):
+        for path, expected in (
+            (
+                "/contact-us/form?product=ubuntu-pro",
+                "https://ubuntu.com/contact-us/form",
+            ),
+            (
+                "/server/contact-us?product=server",
+                "https://ubuntu.com/server/contact-us",
+            ),
+            (
+                "/careers/all?filter=Support%20Engineering",
+                "https://ubuntu.com/careers/all",
+            ),
+            (
+                "/careers/all?filter=Support+Engineering",
+                "https://ubuntu.com/careers/all",
+            ),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(canonical_for(path), expected)
+
     def test_rendered_page_uses_the_canonical(self):
         app.testing = True
         client = app.test_client()
