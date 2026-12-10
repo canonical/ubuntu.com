@@ -45,9 +45,10 @@ CONFIG is a JSON file (see .lychee/) with these keys, all optional:
 A page that returns an error status is checked by lychee as any other link, so
 it is reported with the pages that link to it (or the sitemap that lists it).
 A page that cannot be fetched at all, because of a network error, is tried
-once more after a short wait; if it fails again, or if URL or the sitemap
-cannot be fetched, the check stops with status 2, as the links on the page
-would otherwise go unchecked.
+again after a short wait. If it still fails, the scan continues without it
+and the page is reported with the other errors, since its links could not be
+checked. If the URL itself or the sitemap cannot be fetched, the check stops
+with status 2, as there is then nothing to scan.
 
 Links that fail are checked again twice, after 60 and 120 seconds, since some
 links return a transient error rather than being broken.
@@ -56,8 +57,8 @@ Environment:
     LINK_REPORT_PATH   if set, write the links still broken after the last
                        pass, with the pages they appear on, to this JSON file
 
-Exit status: 0 if no link is broken, 1 if some still are, 2 on any other
-error.
+Exit status: 0 if no link is broken and every page was scanned, 1 if some
+links are broken or some pages could not be fetched, 2 on any other error.
 """
 
 import html
@@ -236,10 +237,12 @@ def excluded(url, patterns):
 
 
 def collect(config, url):
-    """Fetch the pages of the site and return the links to check.
+    """Fetch the pages of the site and return the links to check and
+    the pages that could not be fetched.
 
-    Returns a dict mapping each link not yet known to work to the pages it is
-    on, in the order they were found.
+    Returns the links not yet known to work, a dict mapping each to the
+    pages it is on in the order they were found, and a dict of the pages
+    that could not be fetched, with the fetch error for each.
     """
     scope = config.get("scope", url)
     timeout = config.get("timeout", 20)
@@ -271,6 +274,7 @@ def collect(config, url):
         return page
 
     working = set()
+    unreachable = {}
     visited = set(level)
     current_depth = 0
     with ThreadPoolExecutor(config.get("page_concurrency", 4)) as pool:
@@ -278,7 +282,10 @@ def collect(config, url):
             log(f"Fetching {len(level)} page(s) at depth {current_depth}")
             next_level = []
             pages = list(pool.map(fetch_logged, level))
-            pages = retry_unreachable(level, pages, timeout, scope, root)
+            pages, still_unreachable = retry_unreachable(
+                level, pages, timeout, scope, root
+            )
+            unreachable.update(still_unreachable)
             for page_url, page in zip(level, pages):
                 if not page.ok:
                     # Lychee checks it with the other links.
@@ -297,33 +304,47 @@ def collect(config, url):
             level = next_level
             current_depth += 1
 
-    return {
-        link: pages for link, pages in parents.items() if link not in working
-    }
+    return (
+        {
+            link: pages
+            for link, pages in parents.items()
+            if link not in working
+        },
+        unreachable,
+    )
 
 
 def retry_unreachable(urls, pages, timeout, scope, root):
-    """Fetch the pages that had network errors again, or raise CheckError."""
+    """Fetch the pages that had network errors again.
+
+    The root page must be readable for the check to run at all, so a
+    second failure to fetch it raises CheckError. Any other page that
+    still cannot be fetched is skipped and returned in the second
+    value, so the rest of the site is still scanned and the page is
+    reported at the end.
+    """
     unreachable = [
         i
         for i, page in enumerate(pages)
         if page.status is None or (urls[i] == root and not page.ok)
     ]
     if not unreachable:
-        return pages
+        return pages, {}
     log(
         f"Fetching {len(unreachable)} page(s) again in {PAGE_RETRY_DELAY}s",
         file=sys.stderr,
     )
     time.sleep(PAGE_RETRY_DELAY)
     pages = list(pages)
+    failed = {}
     for i in unreachable:
         pages[i] = page = fetch(urls[i], timeout, scope)
         if page.status is None or (urls[i] == root and not page.ok):
-            raise CheckError(
-                f"could not fetch {urls[i]}: {page.error or page.status}"
-            )
-    return pages
+            error = page.error or page.status
+            if urls[i] == root:
+                raise CheckError(f"could not fetch {urls[i]}: {error}")
+            failed[urls[i]] = str(error)
+    return pages, failed
 
 
 def lychee_flags(config):
@@ -425,10 +446,18 @@ def write_report(failures, parents, path):
         json.dump(report, f, indent=2)
 
 
+def report_link(url, result, parents):
+    """Print one failing URL with the pages that link to it."""
+    pages = parents.get(url, [])
+    on = f" on {pages[0]}" if pages else ""
+    more = f" and {len(pages) - 1} other page(s)" if len(pages) > 1 else ""
+    print(f"{url} ({result}){on}{more}", flush=True)
+
+
 def check(config, url):
-    parents = collect(config, url)
+    parents, unreachable = collect(config, url)
     urls = list(parents)
-    if not urls:
+    if not urls and not unreachable:
         log("No links to check.")
         return 0
     log(f"Checking {len(urls)} link(s) with lychee")
@@ -439,32 +468,44 @@ def check(config, url):
     }
     failures = run_lychee(urls, flags + cache_flags(config), **options)
 
-    if not failures:
+    if not failures and not unreachable:
         log("No broken links found.")
         return 0
 
-    log(f"First pass found {len(failures)} broken link(s)")
-    for attempt, delay in enumerate(RECHECK_DELAYS, 1):
-        log(
-            f"Recheck {attempt}/{len(RECHECK_DELAYS)}: checking "
-            f"{len(failures)} link(s) again after {delay}s"
-        )
-        time.sleep(delay)
-        failures = run_lychee(sorted(failures), flags, **options)
-        if not failures:
-            log(f"All remaining links resolved on recheck {attempt}.")
-            return 0
+    if failures:
+        log(f"First pass found {len(failures)} broken link(s)")
+        for attempt, delay in enumerate(RECHECK_DELAYS, 1):
+            log(
+                f"Recheck {attempt}/{len(RECHECK_DELAYS)}: checking "
+                f"{len(failures)} link(s) again after {delay}s"
+            )
+            time.sleep(delay)
+            failures = run_lychee(sorted(failures), flags, **options)
+            if not failures:
+                log(f"All remaining links resolved on recheck {attempt}.")
+                break
 
-    log(f"{len(failures)} link(s) still broken:")
-    for broken, result in sorted(failures.items()):
-        pages = parents.get(broken, [])
-        on = f" on {pages[0]}" if pages else ""
-        more = f" and {len(pages) - 1} other page(s)" if len(pages) > 1 else ""
-        print(f"{broken} ({result}){on}{more}", flush=True)
+    if not failures and not unreachable:
+        return 0
+
+    if failures:
+        log(f"{len(failures)} link(s) still broken:")
+        for broken, result in sorted(failures.items()):
+            report_link(broken, result, parents)
+    if unreachable:
+        log(
+            f"{len(unreachable)} page(s) could not be fetched, "
+            "so their links were not checked:"
+        )
+        for page_url, error in sorted(unreachable.items()):
+            report_link(page_url, f"could not fetch: {error}", parents)
     report_path = os.environ.get("LINK_REPORT_PATH")
     if report_path:
+        reported = dict(failures)
+        for page_url, error in unreachable.items():
+            reported.setdefault(page_url, f"could not fetch: {error}")
         try:
-            write_report(failures, parents, report_path)
+            write_report(reported, parents, report_path)
         except OSError as error:
             print(
                 f"Could not write the link report to {report_path}: {error}",

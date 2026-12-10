@@ -401,15 +401,48 @@ class TestCollect(LinkCheckTestCase):
         with mock.patch.object(check_links, "fetch_once", side_effect=flaky):
             with mock.patch.object(check_links.time, "sleep"):
                 with contextlib.redirect_stderr(io.StringIO()):
-                    parents = check_links.collect({}, ROOT)
+                    parents, unreachable = check_links.collect({}, ROOT)
         self.assertEqual(parents, {})
+        self.assertEqual(unreachable, {})
         self.assertEqual(attempts.count(f"{ROOT}/a"), 4)
 
-    def test_page_unreachable_twice_raises(self):
-        site = {ROOT: html_page(f"{ROOT}/a"), f"{ROOT}/a": None}
-        with self.assertRaises(check_links.CheckError) as raised:
-            self.run_check({}, site, FakeLychee())
-        self.assertIn(f"{ROOT}/a", str(raised.exception))
+    def test_unreachable_page_fails_but_scan_continues(self):
+        dead, alive = f"{ROOT}/dead", f"{ROOT}/alive"
+        site = {
+            ROOT: html_page(dead, alive),
+            dead: None,
+            alive: html_page("https://other.org/"),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            report_path = os.path.join(directory, "report.json")
+            with mock.patch.dict(
+                os.environ, {"LINK_REPORT_PATH": report_path}
+            ):
+                # Lychee finds no broken links, not even for the dead
+                # page, but the page's own links were never collected.
+                status = self.run_check({}, site, FakeLychee({}))
+            with open(report_path) as f:
+                report = json.load(f)
+        self.assertEqual(status, 1)
+        # The scan continued past the unreachable page.
+        self.assertIn(alive, self.site.fetched)
+        self.assertEqual(
+            self.lychee.inputs,
+            [[dead, "https://other.org/"]],
+        )
+        self.assertIn(
+            f"{dead} (could not fetch: timed out) on {ROOT}", self.output
+        )
+        self.assertEqual(
+            report,
+            [
+                {
+                    "url": dead,
+                    "result": "could not fetch: timed out",
+                    "parents": [ROOT],
+                }
+            ],
+        )
 
     def test_transient_status_is_retried(self):
         site = {ROOT: html_page(f"{ROOT}/a"), f"{ROOT}/a": 503}
