@@ -278,7 +278,27 @@ function closeOpenFilterMenus() {
     });
 }
 
+// The sticky table headers stay below the sticky site header, whose height
+// varies with the screen size and the announcement bar
+function trackStickyHeaderHeight() {
+  const header = document.querySelector(".l-sticky-header");
+  if (!header) return;
+
+  const setHeight = () =>
+    document.documentElement.style.setProperty(
+      "--p-sticky-header-height",
+      `${header.getBoundingClientRect().height}px`,
+    );
+
+  setHeight();
+  if (window.ResizeObserver) {
+    new ResizeObserver(setHeight).observe(header);
+  }
+}
+
 function initStickyHeader() {
+  trackStickyHeaderHeight();
+
   const stickyTables = document.querySelectorAll(".js-sticky-table");
   if (!stickyTables.length) return;
 
