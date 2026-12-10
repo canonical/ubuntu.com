@@ -9,7 +9,7 @@
 {% block title %}Ubuntu 22.04 LTS (Jammy Jellyfish){% endblock %}
 
 {% block meta_description %}
-  Ubuntu 22.04 LTS (Jammy Jellyfish) reaches end of standard support on 31 May 2027. Ubuntu Pro extends security maintenance and support until 2037.
+  Ubuntu 22.04 LTS (Jammy Jellyfish) reaches end of standard support on 31 May 2027. Ubuntu Pro extends security maintenance and support until 2032 (2037 with Legacy add-on).
 {% endblock %}
 
 {% block meta_copydoc %}https://docs.google.com/document/d/1Rdo0Tko9J9hpbvat1bdkbPOt-8SXZB1PQ5ajmVkKNQk/edit?tab=t.0{% endblock meta_copydoc %}
@@ -22,7 +22,7 @@
 
   {%- call(slot) vf_hero(
     title_text="Ubuntu 22.04 LTS (Jammy Jellyfish)",
-    subtitle_text='Out of standard support <br class="u-hide-small u-hide-medium" />Upgrade to Ubuntu Pro',
+    subtitle_text='End of standard support <br class="u-hide-small u-hide-medium" />Upgrade to Ubuntu Pro',
     layout="50/50",
     blocks=[
       {
@@ -60,7 +60,7 @@
   ) -%}
   {%- endcall -%}
 
-  {{ vf_basic_section(title={"text": "Reached end of standard support on 31 May 2027"},
+  {{ vf_basic_section(title={"text": "End of standard support on 31 May 2027"},
     items=[
       {
         "type": "image",
