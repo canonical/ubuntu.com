@@ -35,6 +35,7 @@
       },
       {
         "type": "cta-block",
+        "padding": "shallow",
         "item": {
           "primary": {
             "content_html": "Start a free trial",
@@ -64,6 +65,7 @@
     items=[
       {
         "type": "image",
+        "padding": "shallow",
         "item": {
           "aspect_ratio": "3-2",
           "is_cover": true,
@@ -78,7 +80,6 @@
       },
       {
         "type": "description",
-        "padding": "shallow",
         "item": {
           "type": "text",
           "content": "Transitioning to the latest operating system, such as Ubuntu 26.04 LTS, is important for performance, hardware enablement and new technology benefits, and is recommended for new instances. But it might be a more complex process for existing deployments."
@@ -86,6 +87,7 @@
       },
       {
         "type": "cta-block",
+        "padding": "shallow",
         "item": {
           "link": {
             "content_html": "Learn more about Ubuntu Pro on public clouds&nbsp;&rsaquo;",
@@ -93,13 +95,13 @@
           }
         }
       }
-    ]) }}
+    ],
+    override_last_item_padding=True) }}
 
   {{ vf_basic_section(title={"text": "What are your options?"},
     items=[
       {
         "type": "description",
-        "padding": "shallow",
         "item": {
           "type": "html",
           "content": "<p>You can either migrate to the newer LTS or upgrade to Ubuntu Pro.</p><p>With Ubuntu Pro, the 22.04 LTS will be fully supported until 2032 (until 2037 with a Legacy add-on).</p><p>Ubuntu Pro is free for personal and small-scale commercial use on up to 5 machines. Paid plans with transparent, per-machine pricing are available for large-scale deployments.</p>"
@@ -126,6 +128,7 @@
     items=[
       {
         "type": "image",
+        "padding": "shallow",
         "item": {
           "aspect_ratio": "3-2",
           "is_cover": true,
@@ -151,7 +154,6 @@
     items=[
       {
         "type": "description",
-        "padding": "shallow",
         "item": {
           "type": "html",
           "content": "<p><a href='/security/esm'>Expanded Security Maintenance</a> (ESM) provides extended Linux kernel and userspace security updates.</p><p>ESM is free on up to five machines and for broader enterprise use through an <a href='/pro'>Ubuntu Pro subscription</a>.</p><p>The subscription also includes additional services such as FIPS-compliant modules and the Ubuntu Livepatch Service to apply critical kernel patches to avoid unplanned downtime.</p>"
@@ -159,6 +161,7 @@
       },
       {
         "type": "cta-block",
+        "padding": "shallow",
         "item": {
           "link": {
             "content_html": "Learn more about Ubuntu Livepatch&nbsp;&rsaquo;",
@@ -166,13 +169,13 @@
           }
         }
       }
-    ]) }}
+    ],
+    override_last_item_padding=True) }}
 
   {{ vf_basic_section(title={"text": "Upgrading to Ubuntu 24.04 LTS, or Ubuntu 26.04 LTS fresh install"},
     items=[
       {
         "type": "description",
-        "padding": "shallow",
         "item": {
           "type": "html",
           "content": "<p>There is no direct upgrade path from 22.04 LTS to Ubuntu 26.04 LTS. You can either upgrade to Ubuntu 24.04 LTS and then to Ubuntu 26.04 LTS, or redeploy your workload onto a fresh Ubuntu 26.04 LTS instance.</p>"
@@ -192,21 +195,19 @@
   {%- call(slot) vf_tiered_list(is_description_full_width_on_desktop=false, is_list_full_width_on_tablet=false) -%}
     {%- if slot == "title" -%}
       <h2>
-        What do you get with Ubuntu Pro
+        What do you get with
         <br class="u-hide-small u-hide-medium" />
-        for 22.04 LTS?
+        Ubuntu Pro for 22.04 LTS?
       </h2>
     {%- endif -%}
 
     {%- if slot == "description" -%}
-      <div class="p-section--shallow">
-        <p>
-          Standard Security Maintenance of an Ubuntu LTS release covers packages that reside in the Main Ubuntu repository for a period of five years.
-        </p>
-        <p>
-          For continued security beyond the standard five-year maintenance period, Ubuntu Pro delivers security maintenance to a wide range of binary packages that are commonly used in cloud and server workloads beyond the standard support. Additionally, Ubuntu Pro also covers packages in the Ubuntu Universe repository.
-        </p>
-      </div>
+      <p>
+        Standard Security Maintenance of an Ubuntu LTS release covers packages that reside in the Main Ubuntu repository for a period of five years.
+      </p>
+      <p>
+        For continued security beyond the standard five-year maintenance period, Ubuntu Pro delivers security maintenance to a wide range of binary packages that are commonly used in cloud and server workloads beyond the standard support. Additionally, Ubuntu Pro also covers packages in the Ubuntu Universe repository.
+      </p>
     {%- endif -%}
 
     {%- if slot == "list_item_title_1" -%}
