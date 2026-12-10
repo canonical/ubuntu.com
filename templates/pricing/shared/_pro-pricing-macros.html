@@ -174,7 +174,7 @@
                     <th scope="row">
                       {{ row.feature }}
                       {% if row.tooltip %}
-                        {{ info_tooltip(category_id ~ "-tooltip-" ~ loop.index, row.tooltip, "About " ~ row.feature) }}
+                        {{ info_tooltip(category_id ~ "-tooltip-" ~ loop.index, row.tooltip, "About " ~ row.feature, "right") }}
                       {% endif %}
                       {% if row.detail %}
                         <span class="p-text--small u-text--muted p-pricing-table__detail">{{ row.detail }}</span>
