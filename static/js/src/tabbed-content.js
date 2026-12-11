@@ -181,32 +181,6 @@
   };
 
   /**
-    Scrolls to the tabs below the sticky header. The page is only as tall as
-    the selected tab once the tabs are initialised, so the position the
-    browser scrolled to for the hash is out of date.
-    @param {HTMLElement} tabContainer the element containing the tabs
-  */
-  const scrollToTabs = (tabContainer) => {
-    const scroll = () => {
-      const header = document.querySelector(".l-sticky-header");
-      const offset = header ? header.getBoundingClientRect().height : 0;
-      window.scrollTo(
-        0,
-        tabContainer.getBoundingClientRect().top + window.scrollY - offset,
-      );
-    };
-
-    scroll();
-    // Images and fonts loading shift the layout, and the browser scrolls to
-    // the hash again once the page has loaded
-    if (document.readyState !== "complete") {
-      window.addEventListener("load", () => requestAnimationFrame(scroll), {
-        once: true,
-      });
-    }
-  };
-
-  /**
     Attaches events to tab links within a given parent element,
     and sets the active tab if the current hash matches the id
     of an element controlled by a tab link
@@ -221,6 +195,8 @@
       // is added to the URL, and a particular tab can be directly linked
       const persistURLHash =
         "true" === tabContainer.getAttribute("data-maintain-hash");
+      const currentHash = window.location.hash;
+
       const tabs = [].slice.call(
         tabContainer.querySelectorAll("[aria-controls]"),
       );
@@ -231,39 +207,18 @@
         attachSequentialTabOrder(tabs);
       }
 
-      const selectFromHash = () => {
-        const currentHash = window.location.hash;
-        // The hash is either the id of the content a tab controls, as linked
-        // to from other pages, or the id of the tab itself, as added to the
-        // URL when a tab is selected
-        let hashId = currentHash.slice(1);
-        try {
-          hashId = decodeURIComponent(hashId);
-        } catch {
-          // Keep the hash as it is
+      if (persistURLHash && currentHash) {
+        const activeTabLink = document.querySelector(
+          ".p-tabs__link[href='" + currentHash + "']",
+        );
+        const activeTabButton = document.querySelector(
+          ".p-tabs__item[id='" + currentHash.replace("#", "") + "']",
+        );
+        if (activeTabLink || activeTabButton) {
+          setActiveTab(activeTabLink || activeTabButton, tabs);
         }
-        const activeTab = currentHash
-          ? tabs.find(
-              (tab) =>
-                tab.id === hashId ||
-                tab.getAttribute("href") === currentHash ||
-                tab.getAttribute("aria-controls") === hashId,
-            )
-          : tabs[0];
-        if (activeTab) {
-          setActiveTab(activeTab, tabs);
-          if (currentHash && tabContainer.hasAttribute("data-scroll-to-tab")) {
-            scrollToTabs(tabContainer);
-          }
-        }
-        return activeTab;
-      };
 
-      if (persistURLHash) {
-        if (tabContainer.hasAttribute("data-scroll-to-tab")) {
-          window.addEventListener("hashchange", selectFromHash);
-        }
-        if (selectFromHash()) return;
+        return;
       }
 
       setActiveTab(tabs[0], tabs);
@@ -350,7 +305,9 @@
 const handleHashChange = (hash) => {
   const url = new URL(window.location.href);
   url.hash = hash;
-  if (url.hash !== window.location.hash) {
-    history.pushState({}, "", url);
-  }
+  history.pushState({}, "", url);
+
+  // Update the URL again with the same hash, then go back
+  history.pushState({}, "", url);
+  history.back();
 };
