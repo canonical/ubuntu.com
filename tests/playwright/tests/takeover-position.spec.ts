@@ -78,22 +78,6 @@ test("a new visitor is assigned a group and keeps it", async ({ page }) => {
   expect(days).toBeLessThan(15);
 });
 
-test("combined consent that includes performance keeps the group", async ({
-  page,
-}) => {
-  await openHomepage(page, {
-    _cookies_accepted: "performance.advertising",
-    control_or_variant: "variant",
-  });
-
-  expect(await testEvents(page)).toMatchObject([
-    { control_or_variant: "variant" },
-  ]);
-  expect(await page.evaluate(() => document.cookie)).toContain(
-    "control_or_variant=variant",
-  );
-});
-
 test("nothing is saved or reported without analytics consent", async ({
   page,
 }) => {

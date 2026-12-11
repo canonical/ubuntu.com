@@ -6,10 +6,7 @@
 
   function hasConsent() {
     var match = document.cookie.match(/(?:^|;\s*)_cookies_accepted=([^;]+)/);
-    return (
-      match &&
-      (match[1] === "all" || match[1].split(".").includes("performance"))
-    );
+    return match && (match[1] === "all" || match[1] === "performance");
   }
 
   function loadUsabilla() {

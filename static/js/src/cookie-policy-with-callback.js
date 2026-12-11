@@ -43,7 +43,7 @@ function setUserId() {
   cookieAcceptanceValue = getCookie("_cookies_accepted");
   if (
     cookieAcceptanceValue?.[2] === "all" ||
-    cookieAcceptanceValue?.[2].split(".").includes("performance")
+    cookieAcceptanceValue?.[2] === "performance"
   ) {
     // Lets inline scripts act on consent given on the current page
     document.dispatchEvent(new Event("analytics-consent"));
