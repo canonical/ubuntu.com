@@ -13,6 +13,7 @@ import requests
 import yaml
 import dateutil.parser
 from slugify import slugify
+from canonicalwebteam.flask_base.env import get_flask_env
 from canonicalwebteam.http import CachedSession
 
 logger = logging.getLogger(__name__)
@@ -241,6 +242,53 @@ def get_careers_role_counts():
     ) as e:
         logger.warning("Error fetching careers role counts: {}".format(e))
         return {}
+
+
+def get_pro_annual_prices() -> dict[str, str]:
+    """Public, single-machine USD prices, keyed by Contracts product ID."""
+    base_url = get_flask_env(
+        "CONTRACTS_API_URL", "https://contracts.canonical.com"
+    ).rstrip("/")
+    try:
+        response = api_session.get(
+            f"{base_url}/v1/marketplace/canonical-ua/product-listings",
+            timeout=5,
+        )
+        response.raise_for_status()
+        listings = response.json()["productListings"]
+        if not isinstance(listings, list):
+            raise ValueError("Expected a list of product listings")
+    except (requests.RequestException, KeyError, TypeError, ValueError) as e:
+        logger.warning("Cannot load annual Ubuntu Pro prices: %s", e)
+        return {}
+
+    prices = {}
+    seen = set()
+    for listing in listings:
+        try:
+            if (
+                listing["status"] != "active"
+                or listing["period"] != "yearly"
+                or listing["bundleQuantity"] != 1
+                or listing["allowanceMetric"] != "units"
+                or listing["price"]["currency"] != "USD"
+            ):
+                continue
+            product_id = listing["productID"]
+            if product_id in seen:
+                prices.pop(product_id, None)
+                raise ValueError(f"Duplicate annual price for {product_id}")
+            seen.add(product_id)
+            cents = listing["price"]["value"]
+            if type(cents) is not int or cents < 0:
+                raise ValueError(f"Invalid annual price for {product_id}")
+            dollars, remainder = divmod(cents, 100)
+            prices[product_id] = f"${dollars:,}" + (
+                f".{remainder:02}" if remainder else ""
+            )
+        except (KeyError, TypeError, ValueError) as e:
+            logger.warning("Invalid Ubuntu Pro price listing: %s", e)
+    return prices
 
 
 def schedule_banner(start_date: str, end_date: str):
