@@ -86,9 +86,9 @@
     @media screen and (min-width: $breakpoint-small) {
       thead {
         position: sticky;
-        // Stay below the sticky global and secondary navigation. The height is
-        // kept up to date by release-cycle.js
-        top: var(--p-sticky-header-height, 5.5rem);
+        // Stay below the sticky site header, whose height is set by
+        // sticky-header.js
+        top: var(--sticky-header-height, 5.5rem);
         z-index: 3;
         background: $color-paper;
       }
