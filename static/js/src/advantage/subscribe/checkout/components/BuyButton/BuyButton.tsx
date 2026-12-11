@@ -339,6 +339,9 @@ const BuyButton = ({
       const request = new XMLHttpRequest();
       const formData = new FormData();
       formData.append("formid", "3756");
+      // Honeypot fields, required by /marketo/submit and left empty
+      formData.append("name", "");
+      formData.append("website", "");
       getName();
       formData.append(
         "email",

@@ -16,7 +16,17 @@
                 <p>In submitting this form, I confirm that I have read and agree to <a href="https://canonical.com/legal/data-privacy/newsletter">Canonical's Privacy Notice</a> and <a href="https://canonical.com/legal/data-privacy">Privacy Policy</a>.</p>
             </li>
             <li class="p-list__item">
-                <span class="u-off-screen"><input type="text" name="_marketo_comments" value=""></span>
+                <span class="u-off-screen"><input type="text" name="_marketo_comments" value="" /></span>
+                {# These are honey pot fields to catch bots #}
+                <span class="u-off-screen">
+                    <label class="website" for="website">Website:</label>
+                    <input name="website" type="text" class="website" autocomplete="off" value="" id="website" tabindex="-1" />
+                </span>
+                <span class="u-off-screen">
+                    <label class="name" for="name">Name:</label>
+                    <input name="name" type="text" class="name" autocomplete="off" value="" id="name" tabindex="-1" />
+                </span>
+                {# End of honey pots #}
                 <span><button type="submit" class="p-button"  data-ga-category="Contextual footer link" data-ga-action="Cloud newsletter" data-ga-label="Sign-up for news updates">Subscribe now</button></span>
                 <input value="1212" name="formid" type="hidden" />
                 <input type="hidden" name="Consent_to_Processing__c" value="yes" />
