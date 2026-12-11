@@ -49,6 +49,7 @@ from webapp.marketo import MarketoAPI
 from webapp.utils import format_community_event_time
 from webapp.constants import (
     ENGAGE_UI_TRANSLATIONS,
+    MARKETO_BLOCKED_USER_AGENT_PREFIXES,
     MARKETO_INJECTION_PATTERNS,
     MARKETO_NON_LEAD_FIELDS,
 )
@@ -1196,6 +1197,10 @@ def get_marketo_required_fields(form_id):
 
 
 def marketo_submit():
+    user_agent = flask.request.headers.get("User-Agent", "").strip().lower()
+    if user_agent.startswith(MARKETO_BLOCKED_USER_AGENT_PREFIXES):
+        raise BadRequest("Unsupported client")
+
     form_fields = {}
     for key in flask.request.form:
         # Skip keys that start with '_radio_' to avoid marketo errors
@@ -1208,21 +1213,19 @@ def marketo_submit():
             if "utm_content" in form_fields:
                 form_fields["utmcontent"] = form_fields.pop("utm_content")
 
-    # Check honeypot values are not set
-    # There is logically difference between None and empty string here.
-    # 1. The first if check, we are working with a form that contains honeypots
-    # 2. The second that checks for empty string is actually testing if the
-    # honeypots have been triggered
-
     honeypot_name = flask.request.form.get("name")
     honeypot_website = flask.request.form.get("website")
 
-    if honeypot_name is not None and honeypot_website is not None:
-        if honeypot_name != "" or honeypot_website != "":
-            raise BadRequest("Unexpected honeypot fields (name, website)")
-        else:
-            form_fields.pop("website", None)
-            form_fields.pop("name", None)
+    # Reject submissions with missing honeypot fields (scripted submission)
+    if honeypot_name is None or honeypot_website is None:
+        raise BadRequest("Missing honeypot fields (name, website)")
+
+    # Check honeypot values are not set (bot submissions)
+    if honeypot_name != "" or honeypot_website != "":
+        raise BadRequest("Unexpected honeypot fields (name, website)")
+
+    form_fields.pop("website", None)
+    form_fields.pop("name", None)
 
     referrer = (
         flask.request.referrer
