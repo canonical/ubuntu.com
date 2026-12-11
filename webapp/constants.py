@@ -57,6 +57,32 @@ MARKETO_NON_LEAD_FIELDS = frozenset(
     }
 )
 
+# Marketo submissions should come from browsers
+# Block User-Agent prefixes of HTTP libraries that could
+# be scripted spam
+MARKETO_BLOCKED_USER_AGENT_PREFIXES = (
+    "python-requests",
+    "python-urllib",
+    "python-httpx",
+    "python/",
+    "aiohttp",
+    "httpx",
+    "curl/",
+    "wget/",
+    "go-http-client",
+    "java/",
+    "apache-httpclient",
+    "okhttp",
+    "libwww-perl",
+    "node-fetch",
+    "axios",
+    "undici",
+    "scrapy",
+    "postmanruntime",
+    "guzzlehttp",
+    "ruby",
+)
+
 
 # Used if the live fetch from Google fails at startup. Covers the regions
 # we've historically seen in CSP reports.
