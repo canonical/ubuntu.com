@@ -22,11 +22,25 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install linkchecker
-        run: sudo pip install LinkChecker
+      - name: Install lychee
+        run: bash scripts/install-lychee.sh
 
-      - name: Run linkchecker with retry for transient failures
-        run: bash scripts/check-links.sh .linkchecker/live-links/linkcheckerrc https://ubuntu.com
+      - name: Restore the link cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lycheecache
+          key: lychee-live-links-${{ github.run_id }}
+          restore-keys: lychee-live-links-
+
+      - name: Check links with retry for transient failures
+        run: python3 scripts/check_links.py .lychee/live-links.json https://ubuntu.com
+
+      - name: Save the link cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lycheecache
+          key: lychee-live-links-${{ github.run_id }}
 
       - name: Send message on failure
         if: failure()

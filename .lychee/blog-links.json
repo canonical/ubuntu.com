@@ -1,0 +1,26 @@
+{
+  "scope": "https://ubuntu.com/blog",
+  "sitemap": "https://ubuntu.com/blog/sitemap.xml",
+  "page_concurrency": 8,
+  "timeout": 20,
+  "accept": "200..=299,401,403,503,504",
+  "accept_timeouts": true,
+  "exclude": [
+    "https://res\\.cloudinary\\.com",
+    "q_auto",
+    "fl_sanitize",
+    "c_fill",
+    "e_sharpen",
+    "w_[0-9]*",
+    "h_[0-9]*",
+    "https://ubuntu\\.com/.*sitemap.*\\.xml",
+    "https://www\\.amd\\.com/"
+  ],
+  "ignore_errors": [
+    "connection reset",
+    "connection closed",
+    "closed connection",
+    "broken pipe",
+    "\\bEOF\\b"
+  ]
+}
