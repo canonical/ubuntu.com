@@ -48,6 +48,7 @@ from webapp.blog_sitemap import build_blog_sitemap
 from webapp.certified.views import certified_routes
 from webapp.constants import CACHE_TTL
 from webapp.handlers import init_handlers
+from webapp.legacy_redirects import prepare_legacy_fallbacks
 from webapp.login import login_handler, logout, user_info
 from webapp.decorators import login_required
 from webapp.security.views import (
@@ -201,6 +202,17 @@ app = FlaskBase(
 # Markdown endpoint for LLM/crawler optimization
 # Serves any page as Markdown via ?format=md query parameter
 MarkdownResponse(app)
+
+# URLs of the retired certification., developer., insights. and tutorials.
+# hosts: a 301 or 410 only where the app would otherwise answer 404.
+# Registered first so it runs last-registered-first before the other
+# after_request hooks, which then process the redirect as usual.
+app.after_request(
+    prepare_legacy_fallbacks(
+        os.path.join(app.root_path, "..", "legacy-redirects.yaml"),
+        os.path.join(app.root_path, "..", "legacy-deleted.yaml"),
+    )
+)
 
 
 @app.route("/llms.txt")

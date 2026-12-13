@@ -1070,7 +1070,9 @@ uasd/?: "https://canonical.com/legal/ubuntu-pro-description"
 (usn/)?(USN|usn)-?(?P<page>[0-9]+-[0-9]+)/?: "/security/notices/USN-{page}/"
 usn/?: "/security/notices"
 usn/rss\.xml: "/security/notices/rss.xml"
-(?P<page>.*)\.html: "/{page}"
+# Retired-host paths keep ".html" and "/index" so legacy-redirects.yaml and
+# legacy-deleted.yaml can match them in one hop
+(?!(tutorials/((es6-)?bundled|src)|developer)/)(?P<page>.*)\.html: "/{page}"
 (?P<page>.+)/: "/{page}"
 telecommunications/?: "https://canonical.com/solutions/telco"
 telco/?: "https://canonical.com/solutions/telco"
@@ -1195,7 +1197,7 @@ templates/_(?P<path>.*)/?: /templates/{path}
 shared/forms/interactive/_(?P<path>.*)/?: /shared/forms/interactive/{path}
 
 # Redirect direct calls to /index
-(?P<path>.*)/index: /{path}
+(?!(tutorials/((es6-)?bundled|src)|developer)/)(?P<path>.*)/index: /{path}
 
 # Server guide
 server/guide: /server/docs
