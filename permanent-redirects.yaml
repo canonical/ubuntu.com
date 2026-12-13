@@ -1,0 +1,4 @@
+# Permanent (301) redirects. Same format as redirects.yaml, which serves 302s.
+
+# USN redirects
+security/notices/(usn/)?(?P<usn_id>[\d]{1,10}-[\d]{1,2})/?: /security/notices/USN-{usn_id}

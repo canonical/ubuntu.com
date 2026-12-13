@@ -194,6 +194,7 @@ app = FlaskBase(
     template_404="404.html",
     template_500="500.html",
     static_folder="../static",
+    permanent_trailing_slash=True,
 )
 
 
