@@ -127,6 +127,7 @@ Allow: /tutorials
 Allow: /appliance
 Allow: /cpu-compatibility
 Allow: /what-is-enterprise-linux
+Allow: /engage
 
 # Block "Noise" (Forms, fragments, and archives that exhaust context windows)
 Disallow: /*/search*
@@ -142,12 +143,11 @@ Disallow: /contact-us/*
 Disallow: /*/contact-us
 Disallow: /thank-you
 Disallow: /*/thank-you
-Disallow: /engage
-Disallow: /engage/*
 Disallow: /takeovers
 Disallow: /takeovers.json
 Disallow: /templates/
 Disallow: /frame
+Allow: /frame/docs
 Disallow: /marketo/submit
 Disallow: /blog/feed
 Disallow: /blog/archives
@@ -205,6 +205,9 @@ Crawl-delay: 2
 
 # ===========================================
 # SITEMAPS
+# Nothing listed in a sitemap may be disallowed above. sitemap_tree.xml and
+# the blog sitemap drop blocked URLs themselves; tests/test_sitemap_robots.py
+# checks the sitemaps listed here.
 # ===========================================
 Sitemap: https://ubuntu.com/sitemap.xml
 

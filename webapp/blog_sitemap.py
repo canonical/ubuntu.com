@@ -17,6 +17,9 @@ import flask
 from requests.exceptions import RequestException
 from werkzeug.exceptions import ServiceUnavailable
 
+# Local
+from webapp.sitemap_filter import robots_rules
+
 CACHE_TTL = 6 * 3600
 # Largest page size the WordPress REST API accepts
 PER_PAGE = 100
@@ -100,13 +103,20 @@ class BlogSitemap:
             return self._posts
 
     def view(self):
+        rules = robots_rules()
+        entries = []
+        for slug, lastmod in self.posts():
+            path = "/blog/" + quote(slug, safe="%")
+            # robots.txt matches by prefix, so a slug such as
+            # "thank-you-cc" can be blocked by a rule meant for other pages
+            if not rules.blocked_for_any_group(path):
+                entries.append((escape(self.site_url + path), lastmod))
+
         urls = "".join(
-            "  <url>"
-            f"<loc>{escape(self.site_url + '/blog/' + quote(slug, safe='%'))}"
-            "</loc>"
+            f"  <url><loc>{loc}</loc>"
             + (f"<lastmod>{lastmod}</lastmod>" if lastmod else "")
             + "</url>\n"
-            for slug, lastmod in self.posts()
+            for loc, lastmod in entries
         )
         xml = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'

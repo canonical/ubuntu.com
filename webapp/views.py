@@ -34,7 +34,6 @@ from canonicalwebteam.discourse import (
 )
 from canonicalwebteam.search.models import get_search_results
 from canonicalwebteam.search.views import NoAPIKeyError
-from canonicalwebteam.directory_parser import generate_sitemap
 from geolite2 import geolite2
 from markupsafe import escape
 from requests import Session
@@ -46,6 +45,7 @@ from flask.views import View
 # Local
 from webapp.login import user_info
 from webapp.marketo import MarketoAPI
+from webapp.sitemap_filter import generate_sitemap
 from webapp.utils import format_community_event_time
 from webapp.constants import (
     ENGAGE_UI_TRANSLATIONS,
