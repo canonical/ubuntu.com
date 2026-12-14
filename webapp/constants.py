@@ -58,8 +58,7 @@ MARKETO_NON_LEAD_FIELDS = frozenset(
 )
 
 # Marketo submissions should come from browsers
-# Block User-Agent prefixes of HTTP libraries that could
-# be scripted spam
+# Block User-Agent prefixes of HTTP libraries that could be scripted spam
 MARKETO_BLOCKED_USER_AGENT_PREFIXES = (
     "python-requests",
     "python-urllib",

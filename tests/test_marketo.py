@@ -507,8 +507,55 @@ class TestMarketoSubmit(unittest.TestCase):
                     mock_submit.assert_not_called()
                     self.assertEqual(http_response.status_code, 400)
 
+    def test_missing_honeypot_reported_to_sentry(self):
+        for honeypots, missing in (
+            ({"name": None, "website": None}, ["name", "website"]),
+            ({"name": None}, ["name"]),
+            ({"website": None}, ["website"]),
+        ):
+            with self.subTest(honeypots=honeypots):
+                fields = {**HONEYPOTS, **honeypots}
+                with patch(
+                    "webapp.views.marketo_api.submit_form"
+                ) as mock_submit, patch(
+                    "webapp.views.marketo_sentry_report"
+                ) as mock_sentry:
+                    http_response = self.client.post(
+                        "/marketo/submit",
+                        data={
+                            "formid": "1234",
+                            **{
+                                k: v
+                                for k, v in fields.items()
+                                if v is not None
+                            },
+                        },
+                    )
+                mock_submit.assert_not_called()
+                self.assertEqual(http_response.status_code, 400)
+                mock_sentry.assert_called_once()
+                self.assertEqual(
+                    mock_sentry.call_args.kwargs["missing_fields"], missing
+                )
+                self.assertEqual(
+                    mock_sentry.call_args.kwargs["form_id"], "1234"
+                )
+
+    def test_filled_honeypot_not_reported_to_sentry(self):
+        with patch("webapp.views.marketo_sentry_report") as mock_sentry:
+            http_response = self.client.post(
+                "/marketo/submit",
+                data={"formid": "1234", "name": "bot", "website": "spam"},
+            )
+        self.assertEqual(http_response.status_code, 400)
+        mock_sentry.assert_not_called()
+
     def test_filled_honeypot_rejected(self):
-        for honeypots in ({"name": "bot"}, {"website": "http://spam"}):
+        for honeypots in (
+            {"name": "bot"},
+            {"website": "http://spam"},
+            {"name": "bot", "website": "http://spam"},
+        ):
             with self.subTest(honeypots=honeypots):
                 http_response, mock_submit = self._post(honeypots=honeypots)
                 mock_submit.assert_not_called()

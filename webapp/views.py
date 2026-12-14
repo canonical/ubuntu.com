@@ -1218,6 +1218,22 @@ def marketo_submit():
 
     # Reject submissions with missing honeypot fields (scripted submission)
     if honeypot_name is None or honeypot_website is None:
+        # Real browsers always send these fields, so a miss may mean a
+        # legitimate form is broken
+        marketo_sentry_report(
+            "Marketo submission missing honeypot fields",
+            form_id=flask.request.form.get("formid"),
+            missing_fields=[
+                field
+                for field, value in (
+                    ("name", honeypot_name),
+                    ("website", honeypot_website),
+                )
+                if value is None
+            ],
+            user_agent=flask.request.headers.get("User-Agent"),
+            referrer=flask.request.referrer,
+        )
         raise BadRequest("Missing honeypot fields (name, website)")
 
     # Check honeypot values are not set (bot submissions)
