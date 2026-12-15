@@ -1,5 +1,13 @@
 {% extends "templates/base.html" %}
 
+{% from "_macros/vf_hero.jinja" import vf_hero %}
+{% from "_macros/vf_tiered-list.jinja" import vf_tiered_list %}
+{% from "_macros/vf_basic-section.jinja" import vf_basic_section %}
+{% from "_macros/vf_tab-section.jinja" import vf_tab_section %}
+{% from "_macros/shared/vf_equal-heights-block.jinja" import vf_equal_heights_block %}
+{% from "_macros/vf_cta-section.jinja" import vf_cta_section %}
+{% from "macros/_macro-lite-video.jinja" import lite_video with context %}
+
 {% block title %}Why Ubuntu Pro?{% endblock %}
 
 {% block meta_copydoc %}
@@ -7,479 +15,421 @@
 {% endblock meta_copydoc %}
 
 {% block meta_description %}
-  Why Ubuntu Pro? Get Expanded Security Maintenance, kernel Livepatch, FIPS compliance, and CIS hardening for your infrastructure.
+  Ubuntu Pro extends the Ubuntu LTS you already trust with the security maintenance, compliance, and support your organization needs at scale.
 {% endblock meta_description %}
 
 {% block body_class %}
   is-paper
 {% endblock body_class %}
 
+{% block head_extra %}
+  <style nonce="{{ csp_nonce }}">
+    .p-pro-cloud-partners .p-logo-section__item {
+      align-items: center;
+      display: inline-flex;
+      height: 104px;
+      vertical-align: top;
+    }
+
+    .p-pro-cloud-partners .p-logo-section__logo {
+      height: auto;
+    }
+
+    .p-pro-customer-stories .p-tabs__list {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+
+    .p-pro-customer-stories .p-tabs__item:last-child {
+      margin-right: 0;
+    }
+  </style>
+{% endblock head_extra %}
+
 {% block outer_content %}
 
   {% block content %}
-    <section class="p-strip is-shallow u-no-padding--bottom">
-      <div class="p-section">
-        <div class="row--25-75">
-          <div class="col">
-            <h1>
-              Why
-              <br class="u-hide--medium u-hide--small" />
-              Ubuntu Pro?
-            </h1>
-          </div>
-          <div class="col">
-            <p class="p-heading--2">
-              All the open source you need.
-              <br class="u-hide--medium u-hide--small" />
-              Maintained, secured and tested.
-            </p>
-            <p>
-              Ubuntu Pro helps you offload security and compliance for your open source stack so you can focus on building and running your business. It’s an extra layer of services on top of every Ubuntu LTS.
-            </p>
-            <p>
-              <a href="/contact-us/form?product=pro" class="p-button--positive">Talk to our experts</a>
-              <a href="/pro/subscribe">Explore&nbsp;pricing&nbsp;&rsaquo;</a>
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div class="p-strip is-shallow u-no-padding--bottom">
+      {% call(slot) vf_hero(
+        title_text="Why Ubuntu Pro?",
+        subtitle_text="Enterprise open source platform for production",
+        layout="50/50",
+        blocks=[
+        {"type": "description", "item": {"type": "text", "content": "Ubuntu LTS is trusted by millions. Ubuntu Pro extends that same foundation with the security maintenance, compliance certifications, and support your organization needs to run it with confidence, at scale, for up to 15 years."}}
+        ,
+        {"type": "cta-block", "item": {
+        "primary": {"content_html": "Get in touch", "attrs": {"href": "/contact-us/form?product=pro"}},
+        "secondaries": [{"content_html": "Start a 30-day free trial", "attrs": {"href": "/pro/subscribe"}}],
+        "link": {"content_html": "Explore pricing &rsaquo;", "attrs": {"href": "/pricing/pro"}}
+        }}
+        ]
+        ) %}
+        {% if slot == "image" %}
+          {{ lite_video(video_id="th7ma6x3700", video_title="What is Ubuntu Pro? Explained in 2 minutes") }}
+        {% endif %}
+      {% endcall %}
+    </div>
 
-    <section class="p-section">
-      <div class="row">
-        <hr class="p-rule--muted" />
-        <div class="col-6 col-medium-3">
-          <h2>
-            One subscription for comprehensive security
-            <br class="u-hide--small" />
-            and compliance
-          </h2>
-        </div>
-        <div class="col-6 col-medium-3">
-          <ul class="p-list--divided">
-            <li class="p-list__item is-ticked">Reduce average CVE exposure time from 98 days to 1 day</li>
-            <li class="p-list__item is-ticked">Get 10 years of stability for infrastructure, OS and applications</li>
-            <li class="p-list__item is-ticked">Ensure uptime and automate patching</li>
-            <li class="p-list__item is-ticked">Comply with FedRAMP, HIPAA and more</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+    {% call(slot) vf_tiered_list(is_description_full_width_on_desktop=false) %}
+      {% if slot == "title" %}
+        <h2>Run open source at scale</h2>
+      {% elif slot == "description" %}
+        <p>
+          Ubuntu Pro builds on the LTS you already run and adds the security, support, fleet management and compliance coverage organizations need in production.
+        </p>
+      {% elif slot == "cta" %}
+        <a href="/pro">Discover everything that Ubuntu Pro adds&nbsp;&rsaquo;</a>
+      {% elif slot == "list_item_title_1" %}
+        <h3 class="p-heading--5">Plan your own upgrade timeline</h3>
+      {% elif slot == "list_item_description_1" %}
+        <p>
+          Up to 15 years of security maintenance means an end-of-support date no longer decides when you migrate. Upgrade when your roadmap and budget say so.
+        </p>
+      {% elif slot == "list_item_title_2" %}
+        <h3 class="p-heading--5">Streamline auditing and compliance</h3>
+      {% elif slot == "list_item_description_2" %}
+        <p>
+          FIPS-certified packages, hardening profiles, and compliance reporting cover standards like FedRAMP, PCI-DSS, and DISA-STIG, so audit evidence is already there when someone asks for it.
+        </p>
+      {% elif slot == "list_item_title_3" %}
+        <h3 class="p-heading--5">Know who owns the fix</h3>
+      {% elif slot == "list_item_description_3" %}
+        <p>
+          Security fixes for packages in Main and Universe come from one accountable team, so you don’t need to track and patch a dozen upstream projects individually.
+        </p>
+      {% elif slot == "list_item_title_4" %}
+        <h3 class="p-heading--5">Get expert help when needed</h3>
+      {% elif slot == "list_item_description_4" %}
+        <p>
+          Downtime costs enterprises an average of $14,000 a minute. Ubuntu Pro with Support adds 24/7 coverage and a 1-hour first response on critical issues for rapid remediation.
+        </p>
+      {% elif slot == "list_item_title_5" %}
+        <h3 class="p-heading--5">Get engineering time back</h3>
+      {% elif slot == "list_item_description_5" %}
+        <p>
+          Livepatch applies kernel fixes without a reboot, and Landscape enables you to automate patching across your whole fleet, so your engineers spend less time on Linux management.
+        </p>
+        <p>
+          <a href="https://canonical.com/case-study/oediv">Learn how OEDIV cut maintenance effort by 70% across 4,500 systems&nbsp;&rsaquo;</a>
+        </p>
+      {% endif %}
+    {% endcall %}
 
-    <section class="p-section">
-      <div class="row--50-50">
-        <hr class="p-rule--muted" />
-        <div class="col">
-          <h2>Free for personal use</h2>
-        </div>
-        <div class="col">
-          <div class="p-section--shallow">
-            <p>
-              Anyone can use Ubuntu Pro for free on up to 5 machines, or 50 if you are <a href="https://wiki.ubuntu.com/Membership">an official Ubuntu Community member</a>.
-            </p>
-            <p>
-              <a href="/pro/dashboard" class="p-button">Sign up today&nbsp;&rsaquo;</a>
-            </p>
-          </div>
-          <div class="row p-divider">
-            <p class="u-no-margin--bottom">Available everywhere</p>
-            <div class="col-3 p-divider__block no-divider">
-              <div class="p-heading-icon">
-                <div class="p-heading-icon__header">
-                  {{ image(url="https://assets.ubuntu.com/v1/21efb2ec-desktop.svg",
-                                    alt="",
-                                    width="186",
-                                    height="125",
-                                    hi_def=True,
-                                    loading="lazy",
-                                    attrs={"class": "p-heading-icon__img"}) | safe
-                  }}
-                  <p class="p-heading-icon__title u-vertically-center u-no-margin--bottom">Desktop</p>
-                </div>
-              </div>
-            </div>
-            <div class="col-3 p-divider__block">
-              <div class="p-heading-icon">
-                <div class="p-heading-icon__header">
-                  {{ image(url="https://assets.ubuntu.com/v1/a3694a61-Public+Cloud.svg",
-                                    alt="",
-                                    width="294",
-                                    height="200",
-                                    hi_def=True,
-                                    loading="lazy",
-                                    attrs={"class": "p-heading-icon__img"}) | safe
-                  }}
-                  <p class="p-heading-icon__title u-vertically-center u-no-margin--bottom">Public Cloud</p>
-                </div>
-              </div>
-            </div>
-            <div class="col-3 p-divider__block">
-              <div class="p-heading-icon">
-                <div class="p-heading-icon__header">
-                  {{ image(url="https://assets.ubuntu.com/v1/fdf83d49-Server.svg",
-                                    alt="",
-                                    width="40",
-                                    height="48",
-                                    hi_def=True,
-                                    loading="lazy",
-                                    attrs={"class": "p-heading-icon__img"}) | safe
-                  }}
-                  <p class="p-heading-icon__title u-vertically-center u-no-margin--bottom">Servers</p>
-                </div>
-              </div>
-            </div>
-            <div class="col-3 p-divider__block">
-              <div class="p-heading-icon">
-                <div class="p-heading-icon__header">
-                  {{ image(url="https://assets.ubuntu.com/v1/f9f8ace9-gateway.svg",
-                                    alt="",
-                                    width="185",
-                                    height="200",
-                                    hi_def=True,
-                                    loading="lazy",
-                                    attrs={"class": "p-heading-icon__img"}) | safe
-                  }}
-                  <p class="p-heading-icon__title u-vertically-center u-no-margin--bottom">IoT</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="p-section">
-      <div class="p-section--shallow">
-        <div class="u-fixed-width">
-          <hr class="p-rule--muted" />
-          <h2>
-            Ubuntu Pro gives you confidence
-            <br class="u-hide--small u-hide--medium" />
-            in your full open source stack
-          </h2>
-        </div>
-      </div>
-      <div class="row p-section--shallow">
-        <div class="col-9 col-start-large-4">
-          <hr class="p-rule--muted" />
-          <div class="row">
-            <div class="col-3">
-              <h3 class="p-heading--5">
-                Pull your software
-                <br class="u-hide--small u-hide--medium" />
-                from a secure source
-              </h3>
-            </div>
-            <div class="col-6">
-              <p>
-                Your dev team can pull all open source software packages from a trusted source. Ubuntu Pro gets you timely security patches for over 25,000 software packages in Ubuntu’s Main and Universe repositories. This includes the most widely used open source applications and toolchains.
-              </p>
-              <div class="u-fixed-width">
-                <div class="p-logo-section--dense">
-                  <div class="p-logo-section__items">
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/a63fb3fc-pgbouncer-logo.png",
-                      alt="PgBouncer logo",
-                      width="91",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/33072748-perl-logo.png",
-                      alt="Perl programming language logo",
-                      width="37",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/880b97f2-python-logo.png",
-                      alt="Python programming language logo",
-                      width="92",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/2440746d-go-logo.png",
-                      alt="Go programming language logo",
-                      width="50",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/5ec3f5aa-power-dns-logo.png",
-                      alt="PowerDNS logo",
-                      width="117",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/c3f21c3a-rails-logo.png",
-                      alt="Ruby on Rails framework logo",
-                      width="69",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/8fd53f00-rust-logo.png",
-                      alt="Rust programming language logo",
-                      width="49",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/012683d0-vagrant-logo.png",
-                      alt="Vagrant development environment logo",
-                      width="90",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/4c33885a-wordpress-logo-blue.png",
-                      alt="WordPress CMS logo",
-                      width="48",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/f75ca036-apache-zookeeper-logo.png",
-                      alt="Apache ZooKeeper logo",
-                      width="84",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                    <div class="p-logo-section__item">
-                      {{ image (
-                      url="https://assets.ubuntu.com/v1/e1b22248-puppet-logo.png",
-                      alt="Puppet automation tool logo",
-                      width="98",
-                      height="100",
-                      hi_def=True,
-                      loading="lazy"
-                      ) | safe
-                      }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="row p-section--shallow">
-        <div class="col-9 col-start-large-4">
-          <hr class="p-rule--muted" />
-          <div class="row">
-            <div class="col-3">
-              <h3 class="p-heading--5">Gain a decade of platform stability</h3>
-            </div>
-            <div class="col-6">
-              <p>
-                Deploying on Ubuntu means 10 years of platform stability with Pro. We guarantee the security maintenance of all packages in Ubuntu’s Main and Universe repositories and backport the fixes.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="row p-section--shallow">
-        <div class="col-9 col-start-large-4">
-          <hr class="p-rule--muted" />
-          <div class="row">
-            <div class="col-3">
-              <h3 class="p-heading--5">Ensure uptime. Speed up remediation.</h3>
-            </div>
-            <div class="col-6">
-              <p>
-                Protect your organisation from financial and reputational damage by minimising the time to remediation. Ubuntu Pro includes Livepatch, so you can patch critical and high kernel CVEs at run-time with rollout control and defer unplanned reboots to the next maintenance window.
-              </p>
-              <a href="/security/livepatch">Read more about Livepatch&nbsp;&rsaquo;</a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="row p-section--shallow">
-        <div class="col-9 col-start-large-4">
-          <hr class="p-rule--muted" />
-          <div class="row">
-            <div class="col-3">
-              <h3 class="p-heading--5">Streamline compliance</h3>
-            </div>
-            <div class="col-6">
-              <p>
-                Give your security and IT teams peace of mind with compliance certifications for major standards like DISA-STIG, FedRAMP and HIPAA. Apply hardening at scale. Get custom reports for regulatory compliance.
-              </p>
-              <a href="/security/security-standards">Browse certifications&nbsp;&rsaquo;</a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="row p-section--shallow u-no-padding--bottom">
-        <div class="col-9 col-start-large-4">
-          <hr class="p-rule--muted" />
-          <div class="row">
-            <div class="col-3">
-              <h3 class="p-heading--5">Automate security patching at scale</h3>
-            </div>
-            <div class="col-6">
-              <p>
-                Ubuntu Pro provides access to Landscape, which lets you track full software package information for all registered instances. You can easily install, update and remove software and define policies for automated security patching, audit logging and compliance reporting.
-              </p>
-              <a href="/landscape/features">Read more about Landscape&nbsp;&rsaquo;</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="p-section">
-      <div class="u-fixed-width p-section--shallow">
+    <section class="p-section" aria-labelledby="feature-comparison">
+      <div class="u-fixed-width">
         <hr class="p-rule" />
-        <h2>Our vulnerability patching process</h2>
-        <p>We work with open source communities to address vulnerabilities.</p>
-      </div>
-      <ol class="p-stepped-list">
-        <div class="row">
-          <hr class="p-rule" />
-          <div class="col-3 col-medium-3">
-            <li class="p-stepped-list__item">
-              <p class="p-stepped-list__title u-no-margin--bottom u-sv2">Monitor CVEs</p>
-              <p class="p-stepped-list__content">
-                We monitor for CVEs daily and triage to identify how they affect all the packages in Ubuntu’s Main and Universe repositories.
-              </p>
-            </li>
-          </div>
-          <hr class="p-rule u-hide--large u-hide--medium" />
-          <div class="col-3 col-medium-3">
-            <li class="p-stepped-list__item">
-              <p class="p-stepped-list__title u-no-margin--bottom u-sv2">Fix vulnerabilities</p>
-              <p class="p-stepped-list__content">
-                We fix the vulnerability by applying the patches available and backporting when necessary. Your team doesn’t need to worry about understanding different codebases and their dependencies.
-              </p>
-            </li>
-          </div>
-          <hr class="p-rule u-hide--large" />
-          <div class="col-3 col-medium-3">
-            <li class="p-stepped-list__item">
-              <p class="p-stepped-list__title u-no-margin--bottom u-sv2">Test</p>
-              <p class="p-stepped-list__content">
-                We test the new version of the codebase to ensure the stability of the entire ecosystem.
-              </p>
-            </li>
-          </div>
-          <hr class="p-rule u-hide--large u-hide--medium" />
-          <div class="col-3 col-medium-3">
-            <li class="p-stepped-list__item">
-              <p class="p-stepped-list__title u-no-margin--bottom u-sv2">Release</p>
-              <p class="p-stepped-list__content">We release the new version of the software packages.</p>
-            </li>
-          </div>
-          <hr class="p-rule" />
-          <div class="col-3 col-medium-3">
-            <li class="p-stepped-list__item">
-              <p class="p-stepped-list__title u-no-margin--bottom u-sv2">Install</p>
-              <p class="p-stepped-list__content">
-                You can immediately install the update. For vulnerabilities under embargo, you’ll have the fix ready by the time the fix is publicly announced.
-              </p>
-            </li>
-          </div>
-          <hr class="p-rule u-hide--large u-hide--medium" />
-          <div class="col-3 col-medium-3">
-            <li class="p-stepped-list__item">
-              <p class="p-stepped-list__title u-no-margin--bottom u-sv2">Livepatch</p>
-              <p class="p-stepped-list__content">
-                Use <a href="/security/livepatch">Livepatch</a> to automatically patch Linux kernel vulnerabilities and defer rebooting.
-              </p>
-            </li>
-          </div>
-          <hr class="p-rule u-hide--large" />
-          <div class="col-3 col-medium-3">
-            <li class="p-stepped-list__item">
-              <p class="p-stepped-list__title u-no-margin--bottom u-sv2">Landscape</p>
-              <p class="p-stepped-list__content">
-                Use <a href="/landscape">Landscape</a> to define logical groupings of machines and apply updates automatically or manually to groups of machines.
-              </p>
-            </li>
-          </div>
-          <hr class="p-rule u-hide--large u-hide--medium" />
-          <div class="col-3 col-medium-3">
-            <li class="p-stepped-list__item">
-              <p class="p-stepped-list__title u-no-margin--bottom u-sv2">Secured</p>
-              <p class="p-stepped-list__content">
-                Your system is secure and stable, so your team can focus on valuable and critical tasks.
-              </p>
-            </li>
-          </div>
+        <div class="p-section--shallow">
+          <h2 id="feature-comparison">Ubuntu Pro feature comparison</h2>
         </div>
-      </ol>
+        <div class="u-overflow--auto">
+          <table aria-labelledby="feature-comparison">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col">Ubuntu LTS</th>
+                <th scope="col">Ubuntu LTS with Ubuntu Pro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <a href="/security/esm">Security Maintenance</a> (Main repository)
+                </th>
+                <td>5 years (standard security maintenance)</td>
+                <td>Up to 15 years</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="/security/esm">Security Maintenance</a> (Universe repository)
+                </th>
+                <td>Not included</td>
+                <td>Up to 15 years</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="/support">Break/fix and bug/fix support</a>
+                </th>
+                <td>Not included</td>
+                <td>Optional, enterprise-grade SLAs</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="/security/livepatch">Livepatch</a>
+                </th>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="/landscape">Landscape</a>
+                </th>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="/security/security-standards">Compliance hardening profiles</a>
+                </th>
+                <td>No</td>
+                <td>CIS, DISA-STIG, PCI-DSS</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <a href="/security/fips">FIPS-certified packages</a>
+                </th>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
-    <section class="p-strip--white">
-      <div class="row--50-50">
-        <div class="col">
-          <p class="p-text--small-caps u-no-margin--bottom">Additional services</p>
-          <h2 class="u-no-padding--top">Expert support for open source</h2>
-        </div>
-        <div class="col">
-          <p>
-            Need hands-on experts to troubleshoot issues on your open source data fabric or code? Get operational support for your open source infrastructure and applications, including database, LMA, server and cloud-native apps.
-          </p>
-          <p>
-            On top of security patches and maintenance, you can purchase expert support for troubleshooting and bug fixing on your open source environment. We support over 2,300 packages in the Main Ubuntu repository, and over 23,000 packages in the Universe repository.
-          </p>
-          <div class="p-section--shallow">
-            <p>Get access to:</p>
-            <ul class="p-list">
-              <li class="p-list__item is-ticked">
-                Our knowledge base, built from +15 years experience in supporting open source software.
-              </li>
-              <li class="p-list__item is-ticked">
-                Troubleshooting, break-fix and bug fix support on open source infrastructure platforms, like OpenStack, and applications, like python-based apps.
-              </li>
-            </ul>
-          </div>
-          <a href="/pro/subscribe" class="p-button--positive">Purchase Ubuntu Pro + Support</a>
-          <a href="/support">Learn&nbsp;more&nbsp;about&nbsp;support&nbsp;&rsaquo;</a>
+    {% set stack_items = [
+      {
+        "type": "description",
+        "item": {
+          "type": "text",
+          "content": "Ubuntu Pro covers every layer your workloads depend on, under one subscription and one security process."
+        }
+      },
+      {
+        "type": "description",
+        "item": {
+          "type": "text",
+          "content": "Canonical-maintained solutions for your full open source stack:"
+        }
+      },
+      {
+        "type": "list",
+        "item": {
+          "list_items": [
+            {
+              "list_item_type": "bullet",
+              "content": "<strong>Kernel:</strong> High and critical kernel vulnerabilities are patched in memory with Livepatch, so reboots wait for your maintenance window."
+            },
+            {
+              "list_item_type": "bullet",
+              "content": "<strong>Ubuntu repositories:</strong> Security fixes for packages in both Main and Universe, backported to the release you run."
+            },
+            {
+              "list_item_type": "bullet",
+              "content": "<strong>Applications:</strong> Data platforms, observability, AI/ML and infrastructure software, including PostgreSQL, Redis, Kafka, and many more."
+            },
+            {
+              "list_item_type": "bullet",
+              "content": "<strong>Toolchains:</strong> Python, Go, Rust, C/C++ and GCC, so the compilers and runtimes your builds depend on stay patched too."
+            }
+          ]
+        }
+      },
+      {
+        "type": "cta-block",
+        "item": {
+          "link": {
+            "content_html": "Discover what Ubuntu Pro covers &rsaquo;",
+            "attrs": {
+              "href": "/pro/linux-patch-management-with-pro"
+            }
+          }
+        }
+      }
+    ] %}
+    {{ vf_basic_section(title={"text": "Confidence for the whole stack"}, items=stack_items) }}
+
+    {% set customer_stories = [
+          {
+            "tab_html": "PhonePe",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/05df4f9f-phonepe_logo.png", alt="PhonePe", width=411, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Standardize on Ubuntu</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "How India's largest digital payments company streamlines PCI-DSS compliance for Linux and open source with Ubuntu Pro."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "PhonePe simplifies fintech compliance with Ubuntu Pro &rsaquo;", "attrs": {"href": "https://canonical.com/case-study/phonepe"}}}}
+            ]}
+          },
+          {
+            "tab_html": "LaunchDarkly",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/af4fd5ec-launchdarkly_logo.png", alt="LaunchDarkly", width=649, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Easier path to FedRAMP</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "How a SaaS provider achieved FedRAMP authorization and effortless FIPS compliance on AWS with Ubuntu Pro."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "LaunchDarkly becomes the first FedRAMP-authorized feature management platform &rsaquo;", "attrs": {"href": "/engage/LaunchDarkly-FedRAMP-case-study"}}}}
+            ]}
+          },
+          {
+            "tab_html": "Airlock Digital",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/a712a524-airlock_digital_logo.png", alt="Airlock Digital", width=309, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Migrate on your terms</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "How Airlock Digital rapidly transitioned 600+ production VMs from CentOS 7 (EOL) to Ubuntu Pro on Azure in less than 45 days, cutting costs by 40%."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "Airlock Digital migrates 600+ Azure VMs to Ubuntu Pro in under 45 days &rsaquo;", "attrs": {"href": "https://canonical.com/case-study/airlock-digital-ubuntu-pro-azure-case-study"}}}}
+            ]}
+          },
+          {
+            "tab_html": "Caregility",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/d002d4aa-caregility_logo.png", alt="Caregility", width=536, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Manage fleets at scale</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "How a global telehealth provider uses Ubuntu Pro and Landscape to reduce OS installation compliance issues by over 90% across their disparate clinical network."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "Caregility secures and manages thousands of hospital endpoints with Ubuntu Pro &rsaquo;", "attrs": {"href": "https://canonical.com/case-study/caregility"}}}}
+            ]}
+          },
+          {
+            "tab_html": "Grundium",
+            "type": "basic-section",
+            "item": {"items": [
+              {"type": "logo-block", "item": {"logos": [{"attrs": image(url="https://assets.ubuntu.com/v1/76a67d40-grundium_logo.png", alt="Grundium", width=533, height=312, hi_def=true, output_mode="attrs") }]}},
+              {"type": "description", "padding": "none", "item": {"type": "html", "content": "<h3>Secure the full stack</h3>"}},
+              {"type": "description", "padding": "none", "item": {"type": "text", "content": "How a digital pathology pioneer secures open source components across remote diagnostic scanners to pass strict hospital audits and SOUP procedures."}},
+              {"type": "cta-block", "item": {"link": {"content_html": "Grundium automates medical device compliance with Ubuntu Pro for Devices &rsaquo;", "attrs": {"href": "https://canonical.com/case-study/grundium-ubuntu-pro-for-devices"}}}}
+            ]}
+          }
+        ] %}
+
+    {{ vf_tab_section(title={"text": "Organizations building with Ubuntu Pro"},
+        tabs=customer_stories,
+        attrs={"class": "p-pro-customer-stories"}) }}
+
+    {% set resources = [
+      {
+        "slug": "new-edge-archive",
+        "title": "New Edge archive offers opt-in AI-driven security remediation and backports",
+        "url": "https://canonical.com/blog/new-edge-archive-offers-opt-in-ai-driven-security-remediation-and-backports",
+        "image": "/wp-content/uploads/4624/surge.png"
+      },
+      {
+        "slug": "scanner-report",
+        "title": "The “scanner report has to be green” trap",
+        "url": "/blog/stability-backports-and-hidden-risks-of-the-bleeding-edge",
+        "image": "/wp-content/uploads/9c42/blog-cover-1.png"
+      },
+      {
+        "slug": "beyond-mythos",
+        "title": "Beyond Mythos: responding to a new threat landscape",
+        "url": "/blog/responding-to-a-new-threat-landscape",
+        "image": "/wp-content/uploads/5cf0/mythos.png"
+      },
+      {
+        "slug": "kernel-release-strategy",
+        "title": "Accelerating delivery of CVE fixes with a new Kernel release strategy",
+        "url": "https://canonical.com/blog/accelerating-delivery-of-cve-fixes-with-a-new-kernel-release-strategy",
+        "image": "/wp-content/uploads/474d/CVE-blog1.png"
+      }
+    ] %}
+    {% set resource_items = [] %}
+    {% for resource in resources %}
+      {% set image_html %}
+        {{ image(url="https://ubuntu.com" ~ resource.image,
+                alt="",
+                width=1280,
+                height=720,
+                hi_def=true,
+                attrs={"class": "p-image-container__image"}) | safe }}
+      {% endset %}
+      {% set _ = resource_items.append({
+              "title_text": resource.title,
+              "title_link_attrs": {"href": resource.url},
+              "image_html": image_html
+            }) %}
+    {% endfor %}
+    <section class="p-section" aria-labelledby="threat-landscape">
+      <div class="u-fixed-width">
+        <hr class="p-rule" />
+        <h2 class="p-text--small-caps" id="threat-landscape">The threat landscape is moving at machine speed</h2>
+      </div>
+      <div class="grid-row">
+        <div class="grid-col-8">
+          {{ vf_equal_heights_block(items=resource_items,
+                    image_aspect_ratio_small="16-9",
+                    image_aspect_ratio_medium="16-9",
+                    image_aspect_ratio_large="16-9") }}
         </div>
       </div>
     </section>
+
+    {% call(slot) vf_tiered_list(is_description_full_width_on_desktop=false) %}
+      {% if slot == "title" %}
+        <h2>
+          How Ubuntu Pro
+          <br class="u-hide--small u-hide--medium" />
+          keeps your stack patched
+        </h2>
+      {% elif slot == "description" %}
+        <p>
+          We work with open source communities to address vulnerabilities across Ubuntu’s Main and Universe repositories, from detection through to release. The same rigor Ubuntu LTS is known for, extended across your full stack.
+        </p>
+      {% elif slot == "cta" %}
+        <p>
+          <a href="/contact-us/form?product=pro" class="p-button">Request security assessment</a>
+        </p>
+        <p>
+          <a href="/security/esm">Explore Expanded Security Maintenance&nbsp;&rsaquo;</a>
+        </p>
+        <p>
+          <a href="/pro/linux-patch-management-with-pro">Explore everything we have fixed for your Ubuntu LTS&nbsp;&rsaquo;</a>
+        </p>
+      {% elif slot == "list_item_title_1" %}
+        <h3 class="p-heading--5">1. Monitor vulnerabilities</h3>
+      {% elif slot == "list_item_description_1" %}
+        <p>
+          We monitor for vulnerabilities daily and triage them using Ubuntu Priority, a classification system that expands on industry-standard frameworks like CVSS with Ubuntu-specific context and real-world risk.
+        </p>
+      {% elif slot == "list_item_title_2" %}
+        <h3 class="p-heading--5">2. Fix vulnerabilities</h3>
+      {% elif slot == "list_item_description_2" %}
+        <p>
+          We apply available patches and backport fixes when necessary, so your team doesn’t need to track dependencies across every codebase.
+        </p>
+      {% elif slot == "list_item_title_3" %}
+        <h3 class="p-heading--5">3. Test</h3>
+      {% elif slot == "list_item_description_3" %}
+        <p>We test each new package version to ensure stability across the ecosystem.</p>
+      {% elif slot == "list_item_title_4" %}
+        <h3 class="p-heading--5">4. Release</h3>
+      {% elif slot == "list_item_description_4" %}
+        <p>We release the updated software packages, in most cases before the vulnerability is publicly disclosed.</p>
+      {% elif slot == "list_item_title_5" %}
+        <h3 class="p-heading--5">5. Install</h3>
+      {% elif slot == "list_item_description_5" %}
+        <p>
+          Livepatch applies high and critical kernel fixes in memory, deferring reboots to your maintenance window. Landscape lets you apply updates automatically or manually across machine groups.
+        </p>
+      {% endif %}
+    {% endcall %}
+
+    {% set cloud_section_items = [
+          {"type": "description", "item": {"type": "text", "content": "Available on AWS, Azure, Google Cloud, and on-prem. No separate licensing step, no migration required."}},
+          {"type": "logo-block", "item": {"logos": [
+            {"attrs": image(url="https://assets.ubuntu.com/v1/2fd13810-aws_logo_ubuntu_pro.png", alt="Amazon Web Services", width=287, height=288, hi_def=true, attrs={"style": "width: 50px;"}, output_mode="attrs")},
+            {"attrs": image(url="https://assets.ubuntu.com/v1/655ecd38-microsoft_azure_logo_ubuntu_pro.png", alt="Microsoft Azure", width=252, height=288, hi_def=true, attrs={"style": "width: 90px;"}, output_mode="attrs")},
+            {"attrs": image(url="https://assets.ubuntu.com/v1/eebb672a-google_cloud_logo_ubuntu_pro.png", alt="Google Cloud", width=287, height=288, hi_def=true, attrs={"style": "width: 123px;"}, output_mode="attrs")},
+            {"attrs": image(url="https://assets.ubuntu.com/v1/cf4bde95-vmware_logo_ubuntu_pro.png", alt="VMware", width=852, height=170, hi_def=true, attrs={"style": "width: 107px;"}, output_mode="attrs")}
+          ]}}
+        ] %}
+    {{ vf_basic_section(title={"text": "Ubuntu Pro, wherever you<br />already run Ubuntu"}, attrs={"class": "p-pro-cloud-partners"}, items=cloud_section_items) }}
+
+    {% call(slot) vf_cta_section(
+      title_text="Ready to try Ubuntu Pro?",
+      variant="block",
+      blocks=[
+      {"type": "description", "item": {"type": "text", "content": "Start a free trial, explore pricing, or talk to our team about the compliance and support needs specific to your organization."}}
+      ,
+      {"type": "cta", "item": {
+      "primary": {"content_html": "Get in touch", "attrs": {"href": "/contact-us/form?product=pro"}},
+      "secondaries": [{"content_html": "Explore pricing", "attrs": {"href": "/pricing/pro"}}],
+      "link": {"content_html": "Start a 30-day free trial &rsaquo;", "attrs": {"href": "/pro/subscribe"}}
+      }}
+      ]
+      ) %}
+    {% endcall %}
+
+    <script nonce="{{ csp_nonce }}"
+            type="module"
+            src="/static/js/modules/vanilla-framework/js/tabs.js"></script>
   {% endblock content %}
 {% endblock outer_content %}
