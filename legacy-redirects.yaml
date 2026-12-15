@@ -1,0 +1,77 @@
+# Fallback 301 redirects for URLs of the retired certification., developer.,
+# insights. and tutorials.ubuntu.com hosts (WD-40075).
+#
+# Same format as redirects.yaml, but a rule only applies when the app would
+# otherwise answer 404 (see webapp/legacy_redirects.py). A page that exists, or
+# comes back later, is never hidden by these rules.
+#
+# nginx rewrites the old hosts to /certified, /developer, /blog and /tutorials
+# plus the old path, so the rules match the prefixed path. Content without a
+# live equivalent goes to the closest hub; legacy-deleted.yaml has the 410s.
+
+# certification.ubuntu.com: the component catalogue no longer exists
+certified/catalog/.+: /certified
+
+# developer.ubuntu.com: the rest of /developer is in legacy-deleted.yaml
+developer/packaging/.+: /project/docs/
+
+# tutorials.ubuntu.com
+tutorials/(es6-)?bundled/src/codelabs/secure-ubuntu-kiosk(/index)?(\.html)?: /frame/docs/24/tutorial/make-a-secure-ubuntu-web-kiosk/
+tutorials/(es6-)?bundled/src/codelabs/try-ubuntu-before-you-install(/index)?(\.html)?: /tutorials/try-ubuntu-before-you-install
+tutorials/(es6-)?bundled/src/codelabs/tutorial-(?P<slug>burn-a-dvd-on-(macos|ubuntu|windows)|create-a-usb-stick-on-(macos|ubuntu|windows)|guidelines|install-ubuntu-(desktop|server)|upgrading-ubuntu-desktop)(/index)?(\.html)?: /tutorials/{slug}
+tutorials/(es6-)?bundled/src/codelabs/.+: /tutorials
+tutorials/(es6-)?bundled: /tutorials
+# Old /tutorials/tutorial/<slug> URLs reach these paths through redirects.yaml
+# and the tutorials app. Other old slugs are sent to juju.is and maas.io by
+# the tutorials app before they can 404, so a fallback cannot catch them.
+tutorials/tutorial-burn-a-dvd-on-ubuntu-1604: /tutorials/burn-a-dvd-on-ubuntu
+tutorials/(create-first-snap|install-kubernetes-with-conjure-up|install-microk8s-on-windows|using-intel-realsense-sdk): /tutorials
+
+# insights.ubuntu.com (the old blog)
+# Dated WordPress permalinks: the post is gone. The app first strips the date
+# with a 302 (blog/09, blog/the-orange-box); the full forms are kept in case
+# that redirect goes away. The one live embed URL answers 404 directly.
+blog/2012/09: /blog
+blog/2014/05/13/the-orange-box: /blog
+blog/09: /blog
+blog/the-orange-box: /blog
+blog/2016/02/22/canonicals-vnf-pil-for-nfv-scale-out-architectures/embed: /blog/canonicals-vnf-pil-for-nfv-scale-out-architectures
+# Old post types and listings that have a live successor
+blog/cloud/enterprise-cloud-mergers-and-acquisitions: /blog/enterprise-cloud-mergers-and-acquisitions
+blog/news/press-releases/(?P<slug>canonical-hosts-leading-odms-at-ubuntu-hardware-summit|canonical-launches-technical-support-for-ubuntu-on-most-popular-public-clouds): /blog/{slug}
+blog/resources/(brochure|case-studies|factsheet|how-to)/(?P<slug>make-it-rain-public-cloud-on-ubuntu-openstack|ubuntu-helps-millions-of-indian-students-to-learn|openstack-primer|technical-guide-for-hp-laptops): /blog/{slug}
+blog/category/news/page/[0-9]+: /blog/tag/news
+blog/category/(?P<category>[^/]+)/page/[0-9]+: /blog/archives?category={category}
+blog/group/internet-of-things/page/[0-9]+: /blog/tag/internet-of-things
+# Old post types without a successor go to the closest archive
+blog/event/.+: /blog/archives?category=events
+blog/webinar/.+: /blog/archives?category=webinars
+blog/news/.+: /blog/archives?category=news
+blog/topics/news/.+: /blog/archives?category=news
+# Tags and authors that were not carried over to the new blog
+blog/author/beuno: /blog
+blog/authors: /blog
+blog/tablet: /blog
+# redirects.yaml sends /blog/topic/<x> to /blog/topics/<x>
+blog/topics/phone(/page/[0-9]+)?: /blog/tag/phone
+blog/tag/adobe(/page/[0-9]+)?: /blog
+blog/tag/alpine(/page/[0-9]+)?: /blog
+blog/tag/altkom(/page/[0-9]+)?: /blog
+blog/tag/bitnami(/page/[0-9]+)?: /blog
+blog/tag/capi(/page/[0-9]+)?: /blog
+blog/tag/cloud-model(/page/[0-9]+)?: /blog
+blog/tag/ebook(/page/[0-9]+)?: /blog
+blog/tag/eclipse-mosquito(/page/[0-9]+)?: /blog
+blog/tag/f5-linerate(/page/[0-9]+)?: /blog
+blog/tag/hortonworks(/page/[0-9]+)?: /blog
+blog/tag/hvac(/page/[0-9]+)?: /blog
+blog/tag/iot-app-developer-accelerator(/page/[0-9]+)?: /blog
+blog/tag/openstack-summit(/page/[0-9]+)?: /blog
+blog/tag/savoir-faire(/page/[0-9]+)?: /blog
+blog/tag/seattle(/page/[0-9]+)?: /blog
+blog/tag/smart-energy(/page/[0-9]+)?: /blog
+blog/tag/snappy-ubuntu-core(/page/[0-9]+)?: /blog
+blog/tag/ubuntu-jeos(/page/[0-9]+)?: /blog
+blog/tag/zookeeper(/page/[0-9]+)?: /blog
+# Paged tag listings go to the first page of the tag
+blog/tag/(?P<tag>[^/]+)/page/[0-9]+: /blog/tag/{tag}

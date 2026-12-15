@@ -48,6 +48,7 @@ from webapp.blog_sitemap import build_blog_sitemap
 from webapp.certified.views import certified_routes
 from webapp.constants import CACHE_TTL
 from webapp.handlers import init_handlers
+from webapp.legacy_redirects import prepare_legacy_fallbacks
 from webapp.login import login_handler, logout, user_info
 from webapp.decorators import login_required
 from webapp.security.views import (
@@ -1478,3 +1479,16 @@ if environment != "production":
 @app.after_request
 def append_utms_to_canonical_links(response):
     return append_utms_cookie_to_canonical_links(response)
+
+
+# URLs of the retired certification., developer., insights. and tutorials.
+# hosts: a 301 or 410 only where the app would otherwise answer 404.
+# Keep this the last after_request hook registered: Flask runs them in
+# reverse order, so this one runs first and the others (security and cache
+# headers) then process the 301/410 it returns.
+app.after_request(
+    prepare_legacy_fallbacks(
+        os.path.join(app.root_path, "..", "legacy-redirects.yaml"),
+        os.path.join(app.root_path, "..", "legacy-deleted.yaml"),
+    )
+)

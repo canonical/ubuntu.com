@@ -1,0 +1,16 @@
+# Fallback 410 responses for URLs of the retired developer. and tutorials.
+# ubuntu.com hosts that have no equivalent (WD-40075).
+#
+# Same keys as deleted.yaml, but a rule only applies when the app would
+# otherwise answer 404 (see webapp/legacy_redirects.py), so a page that exists
+# or comes back later is never hidden.
+
+# developer.ubuntu.com: the Ubuntu Touch SDK and app developer site is
+# retired. Redirects for the few pages with a successor are in
+# legacy-redirects.yaml.
+developer/.+:
+
+# tutorials.ubuntu.com: app shell files of the old tutorials site, not content
+tutorials/(es6-)?bundled/src/(codelabs-index|codelabs-page|error-404|ubuntu-tutorials-app)(\.html)?:
+tutorials/src/(codelabs-page|ubuntu-tutorials-app)(\.html)?:
+tutorials/reload:
