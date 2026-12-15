@@ -76,10 +76,6 @@
                  href="/download/iot/intel-iot#get-in-touch"
                  class="p-button--positive js-invoke-modal">Get in touch</a>
             </p>
-            <p>
-              <a href="/engage/iot-adoption-intel-and-ubuntu">Watch the joint webinar by Intel and Canonical on how
-              optimized Ubuntu on next-gen SoCs accelerates IoT adoption&nbsp;&rsaquo;</a>
-            </p>
           </div>
         </div>
       </div>
@@ -97,6 +93,9 @@
           Optimized <a href="/real-time">Real-time Ubuntu</a> is now production-ready on:
         </p>
         <ul class="p-list">
+          <li class="p-list__item has-bullet">
+            Intel&reg; Core&trade; Ultra Series 3 processors (codename Panther Lake)
+          </li>
           <li class="p-list__item has-bullet">
             13th Gen Intel&reg; Core&trade; processors (codename Raptor Lake S and Raptor Lake P)
           </li>
@@ -160,6 +159,17 @@
             aria-label="processors">
           <li>
             <button class="p-tabs__item"
+                    id="core-ultra-series-3"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="core-ultra-series-3-tab">
+              Intel&reg; Core&trade; Ultra (Series 3)
+              <br />
+              <span class="u-text--muted u-no-margin--bottom">Panther Lake</span>
+            </button>
+          </li>
+          <li>
+            <button class="p-tabs__item"
                     id="core-ultra-series-2"
                     role="tab"
                     aria-selected="true"
@@ -178,6 +188,17 @@
               Intel&reg; Core&trade; Ultra (Series 1)
               <br />
               <span class="u-text--muted u-no-margin--bottom">Meteor Lake, Meteor Lake PS</span>
+            </button>
+          </li>
+          <li>
+            <button class="p-tabs__item"
+                    id="core-series-3-wildcat"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="core-series-3-wildcat-tab">
+              Intel&reg; Core&trade; (Series 3)
+              <br />
+              <span class="u-text--muted u-no-margin--bottom">Wildcat Lake (in progress)</span>
             </button>
           </li>
           <li>
@@ -237,6 +258,17 @@
           </li>
           <li>
             <button class="p-tabs__item"
+                    id="n-series-twin-lake"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="n-series-twin-lake-tab">
+              Intel&reg; Processor and Intel&reg; Core&trade; 3 N-series Processors
+              <br />
+              <span class="u-text--muted u-no-margin--bottom">Twin Lake (in progress)</span>
+            </button>
+          </li>
+          <li>
+            <button class="p-tabs__item"
                     id="atom-x7000"
                     role="tab"
                     aria-selected="false"
@@ -271,14 +303,20 @@
         </ul>
         <form class="u-hide--large u-hide--medium">
           <select name="boardSelect" id="boardSelect">
+            <option value="core-ultra-series-3-tab">Intel&reg; Core&trade; Ultra (Series 3) — Panther Lake</option>
             <option value="core-ultra-series-2-tab">Intel&reg; Core&reg; Ultra (Series 2) — Arrow Lake</option>
             <option value="core-ultra-series-1-tab" selected>
               Intel&reg; Core&trade; Ultra (Series 1) — Meteor Lake, Meteor Lake PS
             </option>
+            <option value="core-series-3-wildcat-tab">Intel&reg; Core&trade; (Series 3) — Wildcat Lake (in progress)</option>
+            <option value="core-series-2-bartlett-tab">Intel&reg; Core&trade; (Series 2) — Bartlett Lake</option>
             <option value="thirteen-gen-tab">13th Gen Intel&reg; Core&trade; (Raptor Lake, Raptor Lake PS)</option>
             <option value="twelve-gen-tab">12th Gen Intel&reg; Core&trade; (Alder Lake, Alder Lake PS)</option>
             <option value="eleven-gen-tab">11th Gen Intel&reg; Core&trade; (Tiger Lake UP3)</option>
             <option value="xeon-tab">Intel&reg; Xeon&reg; D Processors (Ice Lake D)</option>
+            <option value="n-series-twin-lake-tab">
+              Intel&reg; Processor and Intel&reg; Core&trade; 3 N-series Processors — Twin Lake (in progress)
+            </option>
             <option value="atom-x7000-tab">Intel Atom&reg; Processors x7000 Series (Amston Lake)</option>
             <option value="atom-x7000E-tab">Intel Atom&reg; Processors x7000E Series (Alder Lake N)</option>
             <option value="atom-x6000E-tab">Intel Atom&reg; Processors x6000E Series (Elkhart Lake)</option>
@@ -287,6 +325,47 @@
       </div>
 
       <div class="col-9 col-medium-4">
+        <div tabindex="0"
+             role="tabpanel"
+             id="core-ultra-series-3-tab"
+             aria-labelledby="core-ultra-series-3"
+             aria-hidden="true">
+          <div class="p-section--shallow">
+            <h3 class="p-heading--2">Intel&reg; Core&trade; Ultra (Series 3)</h3>
+          </div>
+          <hr class="p-rule--muted u-hide--medium u-hide--small" />
+          <div class="col">
+            <p>
+              Intel&reg; Core&trade; Ultra Series 3 processors are a next-generation platform for intelligent edge applications. They combine high-performance CPU cores, Intel&reg; Arc&trade; graphics, and integrated AI acceleration to deliver powerful, efficient computing for robotics, industrial automation, smart cities, and edge AI workloads.
+            </p>
+            <a href="https://www.intel.com/content/www/us/en/content-details/871378/intel-core-ultra-series-3-processors-product-brief.html"
+               aria-label="Read the platform brief about Intel Core Ultra Series 3 processors">Read the platform brief&nbsp;&rsaquo;</a>
+          </div>
+          <hr class="p-rule--muted u-hide--medium u-hide--small" />
+          <div class="p-equal-height-row">
+            <div class="p-equal-height-row__col">
+              <div class="p-equal-height-row__item">
+                <h4 class="p-heading--5">Ubuntu Desktop</h4>
+              </div>
+              <div class="p-equal-height-row__item">
+                <p>Modern and performant, with a rich ecosystem of applications.</p>
+                <p>
+                  <a class="p-button--positive"
+                     href="/download/desktop"
+                     aria-label="Download Ubuntu Desktop">Download Ubuntu Desktop</a>
+                </p>
+                <hr class="p-rule--muted u-hide--medium u-hide--small" />
+                <ul class="u-responsive-realign p-inline-list">
+                  <li class="p-inline-list__item">
+                    <a aria-label="Learn more about Ubuntu Desktop"
+                       href="/desktop/developers">Learn
+                    more&nbsp;&rsaquo;</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
         <div tabindex="0"
              role="tabpanel"
              id="core-ultra-series-2-tab"
@@ -360,7 +439,7 @@
             <p>
               The PS Series Intel&reg; Core&trade; Ultra processors boost edge AI with multiple compute engines, an Intel&reg;
               Arc&trade; GPU, and Intel&reg; AI Boost NPU. A versatile LGA socket SoC delivers full performance at 65W,
-              driving AI and graphics across industries—from generative AI in retail to AI-assisted workflows in healthcare.
+              driving AI and graphics across industries – from generative AI in retail to AI-assisted workflows in healthcare.
             </p>
           </div>
           <hr class="p-rule--muted u-hide--medium u-hide--small" />
@@ -405,6 +484,24 @@
                 </ul>
               </div>
             </div>
+          </div>
+        </div>
+        <div tabindex="0"
+             role="tabpanel"
+             id="core-series-3-wildcat-tab"
+             aria-labelledby="core-series-3-wildcat"
+             aria-hidden="true">
+          <div class="p-section--shallow">
+            <h3 class="p-heading--2">Intel&reg; Core&trade; (Series 3)</h3>
+          </div>
+          <hr class="p-rule--muted u-hide--medium u-hide--small" />
+          <div class="col">
+            <p>
+              Intel&reg; Core&trade; Series 3 processors are a power-efficient platform for intelligent edge applications. They combine high-performance CPU cores, integrated Intel&reg; Xe3 graphics and AI acceleration to deliver responsive, efficient computing for industrial automation, robotics, smart buildings, retail, and edge AI workloads.
+            </p>
+            <a href="https://www.intel.com/content/www/us/en/content-details/917657/intel-core-series-3-processors-for-the-edge-codenamed-wildcat-lake-overview.html"
+               aria-label="Read the platform brief about Intel Core Series 3 processors">Read the platform brief&nbsp;&rsaquo;</a>
+            <p>The Ubuntu images will be available when the validation is finalized.</p>
           </div>
         </div>
         <div tabindex="0"
@@ -847,6 +944,24 @@
                 </ul>
               </div>
             </div>
+          </div>
+        </div>
+        <div tabindex="0"
+             role="tabpanel"
+             id="n-series-twin-lake-tab"
+             aria-labelledby="n-series-twin-lake"
+             aria-hidden="true">
+          <div class="p-section--shallow">
+            <h3 class="p-heading--2">Intel&reg; Processor and Intel&reg; Core&trade; 3 N-series Processors</h3>
+          </div>
+          <hr class="p-rule--muted u-hide--medium u-hide--small" />
+          <div class="col">
+            <p>
+              Intel&reg; Processor and Intel&reg; Core&trade; 3 N-series processors (Twin Lake) deliver power-efficient computing for intelligent edge and IoT applications. Combining efficient CPU cores with integrated Intel&reg; Graphics, they enable compact, low-power solutions for industrial automation, digital signage, smart retail, smart buildings, and embedded systems.
+            </p>
+            <a href="https://www.intel.com/content/www/us/en/content-details/763908/intel-processor-and-intel-core-3-n-series-processors-product-brief.html?wapkw=twin%20lake%20brief&amp;DocID=763908"
+               aria-label="Read the platform brief about Intel Processor and Intel Core 3 N-series Processors">Read the platform brief&nbsp;&rsaquo;</a>
+            <p>The Ubuntu images will be available when the validation is finalized.</p>
           </div>
         </div>
         <div tabindex="0"
