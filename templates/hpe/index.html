@@ -411,7 +411,7 @@
             "title": "Solutions",
             "items": [
               {
-                
+
                 "title": {
                   "text": "MicroCloud for HPE VDI",
                   "link_attrs": {
@@ -425,8 +425,8 @@
           {
             "title": "Servers",
             "items": [
-            {
-              
+              {
+
                 "title": {
                   "text": "Anbox Reference Design",
                   "link_attrs": {
@@ -468,8 +468,8 @@
           {
             "title": "Storage",
             "items": [
-            {
-              
+              {
+
                 "title": {
                   "text": "OpenStack integration with HPE GreenLake",
                   "link_attrs": {
@@ -528,10 +528,10 @@
         ]
       }
     ]
-    ) -%}
-{% endcall -%}
+  ) -%}
+  {% endcall -%}
 
-{% call(slot) vf_cta_section(
+  {% call(slot) vf_cta_section(
     title_text="Discover more about Canonical's partnership with HPE",
     variant='block',
     layout='100',
@@ -556,17 +556,16 @@
       }
     ]
   ) -%}
-{% endcall -%}
+  {% endcall -%}
 
-{{ vf_blog(
-    title={
+  {{ vf_blog(title={
       "text": "From our blog",
     },
     template_config={"enabled": true, "layout": "4-blocks"},
-    padding="deep"
-  ) }}
+    padding="deep") }}
 
-  <script nonce="{{ csp_nonce }}" src="{{ versioned_static('js/dist/latest-news.js') }}"></script>
+  <script nonce="{{ csp_nonce }}"
+          src="{{ versioned_static('js/dist/latest-news.js') }}"></script>
   <script nonce="{{ csp_nonce }}">
     canonicalLatestNews.fetchLatestNews({
       imageClasses: ["p-image-container__image"],
