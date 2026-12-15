@@ -83,6 +83,17 @@ class TestLegacyFallbacks(unittest.TestCase):
                 ):
                     self.assertIn(name, headers)
 
+    def test_error_pages_name_the_bug_report_link(self):
+        for path in ("/no-such-page-xyz", "/developer/api/foo"):
+            with self.subTest(path=path):
+                body = self.client.get(path).get_data(as_text=True)
+
+                self.assertIn(
+                    'aria-label="File a bug on the ubuntu.com GitHub '
+                    'repository"',
+                    body,
+                )
+
     def test_missing_pages_through_the_app(self):
         for path, status in (
             ("/developer/api/ubuntu-12.04/c/dee", 410),
