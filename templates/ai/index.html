@@ -69,9 +69,9 @@
   ) -%}
   {% endcall -%}
 
-  {%- call(slot) vf_tiered_list(is_list_full_width_on_tablet=true) -%}
+  {%- call(slot) vf_tiered_list(is_description_full_width_on_desktop=false, is_list_full_width_on_tablet=true) -%}
     {%- if slot == 'title' -%}
-    <h2>Why choose Ubuntu for AI</h2>
+    <h2 class="u-sv-2">Why choose Ubuntu for AI</h2>
     {%- endif -%}
 
     {%- if slot == 'list_item_title_1' -%}
@@ -118,7 +118,7 @@
         "item": {
           "type": "html",
           "content": "
-            <p>
+            <p class=\"u-sv1\">
               We partner with leading silicon vendors to engineer Ubuntu for AI performance across all major architectures. Get
               optimized kernels for your specific hardware and enjoy the latest features straight from the largest silicon vendors.
             </p>
