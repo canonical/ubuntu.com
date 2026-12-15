@@ -16,7 +16,7 @@ def legacy_hook():
     return next(
         function
         for function in app.after_request_funcs[None]
-        if function.__name__ == "apply_legacy_fallbacks"
+        if getattr(function, "__name__", "") == "apply_legacy_fallbacks"
     )
 
 
@@ -59,6 +59,29 @@ class TestLegacyFallbacks(unittest.TestCase):
         response = self.fallback("/developer/api/foo", method="POST")
 
         self.assertEqual(response.status_code, 404)
+
+    def test_head_requests_are_changed_too(self):
+        response = self.client.head("/developer/api/foo")
+
+        self.assertEqual(response.status_code, 410)
+
+        response = self.client.head("/certified/catalog/component/x")
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(location_path(response), "/certified")
+
+    def test_replacement_responses_get_the_common_headers(self):
+        for path in ("/developer/api/foo", "/certified/catalog/component/x"):
+            with self.subTest(path=path):
+                headers = self.client.get(path).headers
+
+                for name in (
+                    "Content-Security-Policy",
+                    "Referrer-Policy",
+                    "Cross-Origin-Opener-Policy",
+                    "Cross-Origin-Resource-Policy",
+                ):
+                    self.assertIn(name, headers)
 
     def test_missing_pages_through_the_app(self):
         for path, status in (
