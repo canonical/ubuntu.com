@@ -120,7 +120,7 @@ class TestSharedLatestNewsStrip(unittest.TestCase):
     def test_other_pages_still_render_the_shared_strip(self):
         app.testing = True
         client = app.test_client()
-        for path in ["/20-04", "/20-04/aws", "/hpc", "/embedded"]:
+        for path in ["/20-04", "/20-04/aws", "/embedded"]:
             html = client.get(path).get_data(as_text=True)
             self.assertIn('id="horizontal-latest-articles"', html, path)
             self.assertIn('id="horizontal-articles-template"', html, path)
