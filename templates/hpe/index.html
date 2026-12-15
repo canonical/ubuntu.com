@@ -6,7 +6,7 @@
 {% from "_macros/vf_tiered-list.jinja" import vf_tiered_list %}
 {% from "_macros/vf_resources.jinja" import vf_resources %}
 {% from "_macros/vf_cta-section.jinja" import vf_cta_section %}
-\{% from "_macros/vf_blog.jinja" import vf_blog %}
+{% from "_macros/vf_blog.jinja" import vf_blog %}
 
 {% block title %}
   HPE and Canonical: joint solutions
@@ -45,7 +45,9 @@
           "primary": {
             "content_html": "Get in touch",
             "attrs": {
-              "href": "#get-in-touch"
+              "href": "#get-in-touch",
+              "class": "js-invoke-modal",
+              "aria-controls": "contact-modal"
             }
           },
         }
@@ -58,8 +60,7 @@
             "src": "https://assets.ubuntu.com/v1/f7fc3bfc-hpe_signpost_logo.png",
             "alt":"",
             "width":"852",
-            "height":"156",
-            "loading":"auto|lazy"
+            "height":"156"
           }
         }
       },
@@ -73,8 +74,7 @@
             "src": "https://assets.ubuntu.com/v1/e5ac63f9-hero_15122026.png",
             "alt":"",
             "width":"2464",
-            "height":"1027",
-            "loading":"auto|lazy"
+            "height":"1027"
           }
         }
       },
@@ -320,8 +320,7 @@
             "src": "https://assets.ubuntu.com/v1/890d457c-certified_hardware.jpg",
             "alt":"",
             "width":"1200",
-            "height":"800",
-            "loading":"auto|lazy"
+            "height":"800"
           }
         }
       },
@@ -377,8 +376,7 @@
             "src": "https://assets.ubuntu.com/v1/9c2a7fb4-ubuntu_pro_15122026.png",
             "alt":"",
             "width":"1200",
-            "height":"675",
-            "loading":"auto|lazy"
+            "height":"675"
           }
         }
       },
@@ -550,6 +548,8 @@
             "content_html": "Get in touch",
             "attrs": {
               "href": "#get-in-touch",
+              "class": "js-invoke-modal",
+              "aria-controls": "contact-modal"
             }
           },
         }
@@ -559,9 +559,9 @@
   {% endcall -%}
 
   {{ vf_blog(title={
-      "text": "From our blog",
-    },
-    template_config={"enabled": true, "layout": "4-blocks"},
+    "text": "From our blog",
+  },
+  template_config={"enabled": true, "layout": "4-blocks"},
     padding="deep") }}
 
   <script nonce="{{ csp_nonce }}"
