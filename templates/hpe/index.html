@@ -94,26 +94,23 @@
         }
       },
       {
-        "type": "list",
+        "type": "description",
         "item": {
-          "list_items": [
-            {
-              "list_item_type": "bullet",
-              "content": "<b>Hardware:</b> Enterprise-grade compute, storage, and networking platform options including ProLiant, Alletra, Edgeline, Synergy, and Cray hardware systems."
-            },
-            {
-              "list_item_type": "bullet",
-              "content": "<b>Infrastructure Software:</b> HPE VM Essentials, complex high-density virtualization via Canonical OpenStack, software-defined storage integration (Cinder, LXD, Ceph), and upstream-conformant container platforms with Canonical Kubernetes."
-            },
-            {
-              "list_item_type": "bullet",
-              "content": "<b>Control Plane & Integrations:</b> Automated bare metal discovery and operating system provisioning using MAAS integrated with HPE Morpheus CMP, combined with continuous fleet observability and management through Landscape."
-            },
-            {
-              "list_item_type": "bullet",
-              "content": "<b>Applications Stack:</b> Production-ready open source databases (PostgreSQL, MySQL, Redis, OpenSearch), declarative MLOps workflows (Charmed Kubeflow, MLflow), and end-to-end stack observability."
-            }
-          ]
+          "type": "html",
+          "content": '<ul class="p-list--divided u-no-margin--bottom">
+          <li class="p-list__item has-bullet">
+            <b>Hardware:</b> Enterprise-grade compute, storage, and networking platform options including ProLiant, Alletra, Edgeline, Synergy, and Cray hardware systems.
+          </li>
+          <li class="p-list__item has-bullet">
+            <b>Infrastructure Software:</b> HPE VM Essentials, complex high-density virtualization via Canonical OpenStack, software-defined storage integration (Cinder, LXD, Ceph), and upstream-conformant container platforms with Canonical Kubernetes.
+          </li>
+          <li class="p-list__item has-bullet">
+            <b>Control Plane &amp; Integrations:</b> Automated bare metal discovery and operating system provisioning using MAAS integrated with HPE Morpheus CMP, combined with continuous fleet observability and management through Landscape.
+          </li>
+          <li class="p-list__item has-bullet">
+            <b>Applications Stack:</b> Production-ready open source databases (PostgreSQL, MySQL, Redis, OpenSearch), declarative MLOps workflows (Charmed Kubeflow, MLflow), and end-to-end stack observability.
+          </li>
+          </ul>'
         }
       },
     ],)
@@ -325,28 +322,27 @@
         }
       },
       {
-        "type": "list",
+        "type": "description",
         "item": {
-          "list_items": [
-            {
-              "list_item_type": "bullet",
-              "content": "AI ready appliances"
-            },
-            {
-              "list_item_type": "bullet",
-              "content": "Storage appliances"
-            },
-            {
-              "list_item_type": "bullet",
-              "content": "Enterprise focus"
-            },
-          ]
+          "type": "html",
+          "content": '<ul class="p-list--divided u-no-margin--bottom">
+            <li class="p-list__item has-bullet">
+              AI ready appliances
+            </li>
+            <li class="p-list__item has-bullet">
+              Storage appliances
+            </li>
+            <li class="p-list__item has-bullet">
+              Enterprise focus
+            </li>
+          </ul>'
         }
       },
     ],)
   }}
 
   {{ vf_basic_section(title={"text": "Ubuntu Pro"},
+  override_last_item_padding=True,
     items=[
       {
         "type": "description",
@@ -477,7 +473,6 @@
                 }
               },
               {
-                "class":"shallow",
                 "title": {
                   "text": "OpenStack for HPE Alletra Storage 6000",
                   "link_attrs": {
