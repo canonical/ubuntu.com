@@ -18,11 +18,25 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install linkchecker
-        run: sudo pip install LinkChecker
+      - name: Install lychee
+        run: bash scripts/install-lychee.sh
 
-      - name: Run linkchecker with retry for transient failures
-        run: bash scripts/check-links.sh .linkchecker/openstack-charm-guide-docs-links/linkcheckerrc https://docs.openstack.org/charm-guide/latest/
+      - name: Restore the link cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lycheecache
+          key: lychee-openstack-charm-guide-docs-links-${{ github.run_id }}
+          restore-keys: lychee-openstack-charm-guide-docs-links-
+
+      - name: Check links with retry for transient failures
+        run: python3 scripts/check_links.py .lychee/openstack-charm-guide-docs-links.json https://docs.openstack.org/charm-guide/latest/
+
+      - name: Save the link cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lycheecache
+          key: lychee-openstack-charm-guide-docs-links-${{ github.run_id }}
 
       - name: Send message on failure
         if: failure()

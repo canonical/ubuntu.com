@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# notify-dead-links.sh — send the check-links.sh report to webbot, so that the
+# notify-dead-links.sh — send the check_links.py report to webbot, so that the
 # page owners are told about the broken links on their pages.
 #
-# Needs LINK_REPORT_PATH (the report written by check-links.sh),
+# Needs LINK_REPORT_PATH (the report written by check_links.py),
 # BOT_DEAD_LINKS_URL and BOT_DEAD_LINKS_TOKEN. Does nothing if any is missing.
 #
 # Direct messages are opt-in: unless LINK_CHECKER_NOTIFY_PAGE_OWNERS is exactly
