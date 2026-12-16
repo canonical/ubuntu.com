@@ -89,16 +89,37 @@ $pricing-label-swap-duration: 240ms;
     font-weight: $font-weight-bold;
   }
 
+  // Each plan sets --p-pricing-plan-columns to its number of price columns.
   .grid-row.p-pricing-plan-layout {
     @media screen and ($threshold-4-6-col <= width < $threshold-6-12-col) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      // One label column plus one column per price.
+      grid-template-columns: repeat(
+        calc(var(--p-pricing-plan-columns, 2) + 1),
+        minmax(0, 1fr)
+      );
 
       > [class*="grid-col"] {
         grid-column: auto;
       }
 
       > .p-pricing-plan__footnote {
-        grid-column: 2 / span 2;
+        grid-column: 2 / -1;
+      }
+    }
+
+    // The label spans 2 of the 8 grid columns and the prices share the rest.
+    @media screen and (width >= $threshold-6-12-col) {
+      > [class*="grid-col"] {
+        grid-column: span var(--p-pricing-plan-span, 3);
+      }
+
+      > .grid-col-2 {
+        grid-column: span 2;
+      }
+
+      // Starts under the first price column.
+      > .p-pricing-plan__footnote {
+        grid-column: 3 / -1;
       }
     }
   }

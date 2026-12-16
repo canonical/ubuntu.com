@@ -21,8 +21,10 @@
 
 {#- One panel of the "Subscription plans" tabs -#}
 {% macro plans_panel(plan, panel_id) %}
+  {#- The desktop grid has 8 columns: a 2-column label and the rest shared by prices. -#}
+  {% set plan_style = "--p-pricing-plan-columns: " ~ plan.columns|length ~ "; --p-pricing-plan-span: " ~ [(6 // plan.columns|length), 1]|max %}
   {#- On mobile, each plan becomes a card with its own price headings. -#}
-  <div class="grid-row p-pricing-plan-layout u-hide--small">
+  <div class="grid-row p-pricing-plan-layout u-hide--small" style="{{ plan_style }}">
     <div class="grid-col-2"></div>
     {% for column in plan.columns %}
       <div class="grid-col-3 p-pricing-plan__column-title">
@@ -33,7 +35,7 @@
 
   {% for row in plan.rows %}
     {% set row_id = panel_id ~ "-row-" ~ loop.index %}
-    <div class="grid-row p-pricing-plan-layout p-pricing-plan">
+    <div class="grid-row p-pricing-plan-layout p-pricing-plan" style="{{ plan_style }}">
       <div class="grid-col-2">
         <hr class="p-rule--muted u-hide--small" />
         <p class="u-no-padding--bottom">{{ row.name }}</p>
@@ -58,8 +60,8 @@
     </div>
   {% endfor %}
 
-  <div class="grid-row p-pricing-plan-layout u-hide--small">
-    <div class="grid-col-6 grid-col-start-large-3 p-pricing-plan__footnote">
+  <div class="grid-row p-pricing-plan-layout u-hide--small" style="{{ plan_style }}">
+    <div class="grid-col-8 p-pricing-plan__footnote">
       <hr class="p-rule--muted" />
       <p class="u-text--muted">{{ plan.footnote }}</p>
     </div>
