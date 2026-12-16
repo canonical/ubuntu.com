@@ -11,9 +11,10 @@
 {% set tooltips = {
   "self_support": "Self-service access to security maintenance and hardening features, Kernel Livepatch, and systems management tooling. No enterprise support included.",
   "self_support_desktop": "10 years of security maintenance and hardening features, Kernel Livepatch, and systems management tooling. Self-service only, no enterprise support included.",
-  "enterprise_support": "Includes phone and ticket support: break and bug fix with enterprise-grade SLAs. Weekday support: 50% of the 24/7 support price.",
   "enterprise_support_desktop": "Includes phone and ticket support: break and bug fix with enterprise-grade SLAs. Weekday support is 50% of the 24/7 support price.",
-  "ceph": "Scaling beyond 576 TB? See our Add-ons section below for storage expansion options."
+  "ceph": "Scaling beyond 576 TB? See our Add-ons section below for storage expansion options.",
+  "infra_support": "Includes everything in self-support plus phone and ticket support: break and bug fix with enterprise-grade SLAs for the main repository and Canonical’s infrastructure solutions. Weekday support: is 50% of the 24/7 support price.",
+  "support": "Expands Infra support coverage to the universe repository and Canonical’s applications  solutions. Weekday support is 50% of the 24/7 support price."
 } %}
 
 {% set legacy_footnote = "With the legacy add-on, extend Ubuntu Pro coverage for 5 additional years, for a total of 15 years of security maintenance and support for LTS releases. Legacy add-on: +50% of the base price, per machine per year" %}
@@ -25,23 +26,17 @@
     "tab": "Enterprise Server",
     "columns": [
       {"title": "Self-support", "tooltip": tooltips.self_support},
-      {"title": "With 24/7 Enterprise support", "tooltip": tooltips.enterprise_support}
+      {"title": "With Infra support (24/7)", "tooltip": tooltips.infra_support},
+      {"title": "With support (24/7)", "tooltip": tooltips.support}
     ],
     "rows": [
       {
-        "name": "Ubuntu Pro (Infra-only)",
-        "description": "Comprehensive 10-year security maintenance and compliance tooling for physical servers and core infrastructure. Covers the main OS repository and Canonical’s infrastructure solutions.",
+        "name": "Ubuntu Pro",
+        "description": "Comprehensive 10-year security maintenance and compliance tooling for physical servers and core infrastructure. Covers the main and universe repositories and Canonical’s infrastructure and applications  solutions",
         "prices": [
           {"price": "$500", "note": "Per machine / year"},
-          {"price": "$1,775", "note": "Infra support per machine / year"}
-        ]
-      },
-      {
-        "name": "Ubuntu Pro (Full stack)",
-        "description": "Everything in Ubuntu Pro (Infra-only), with coverage extended for packages in the Ubuntu Universe repositories and Canonical’s application solutions.",
-        "prices": [
-          {"price": "$500", "note": "Per machine / year"},
-          {"price": "$3,400", "note": "Infra and apps support per machine / year"}
+          {"price": "$1,775", "note": "Per machine / year"},
+          {"price": "$3,400", "note": "Per machine / year"}
         ]
       }
     ],
@@ -213,7 +208,22 @@
     "id": "pro-addon-ceph-capacity",
     "title": "Ceph capacity",
     "rows": [
-      {"name": "Ceph storage beyond 576 TB", "available_for": "Ubuntu Pro Server", "price": "Tiered: 150 TB to 30,000 TB+"}
+      {"name": "Ceph storage beyond 576 TB per Node", "available_for": "Ubuntu Pro Server with support contracts", "price": "Tiered: 150 TB to 30,000 TB+"},
+      {
+        "name": "",
+        "available_for": "",
+        "price_table": {
+          "headers": ["Additional cluster capacity", "Base tier price", "Additional per TB"],
+          "rows": [
+            ["Up to 150 TB", "$0", "$33.33"],
+            ["150 - 1,500 TB", "$5,000", "$25.00"],
+            ["1,500 - 3,000 TB", "$38,750", "$13.33"],
+            ["3,000 - 15,000 TB", "$58,750", "$6.67"],
+            ["15,000 - 30,000 TB", "$138,750", "$3.33"],
+            ["Beyond 30,000 TB", "$188,750", "$0"]
+          ]
+        }
+      }
     ]
   },
   {
