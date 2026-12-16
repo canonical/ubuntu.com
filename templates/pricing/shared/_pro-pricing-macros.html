@@ -234,7 +234,28 @@
                       {% if row.available_for_detail %}<span class="p-text--small u-text--muted p-pricing-table__detail">{{ row.available_for_detail }}</span>{% endif %}
                     </td>
                     <td>
-                      {{ row.price }}
+                      {% if row.price_table %}
+                        <table class="p-pricing-table__nested" aria-label="{{ row.name }} tiers">
+                          <thead>
+                            <tr>
+                              {% for heading in row.price_table.headers %}
+                                <th scope="col">{{ heading }}</th>
+                              {% endfor %}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for tier in row.price_table.rows %}
+                              <tr>
+                                {% for cell in tier %}
+                                  <td>{{ cell }}</td>
+                                {% endfor %}
+                              </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      {% else %}
+                        {{ row.price }}
+                      {% endif %}
                       {% if row.price_link %}
                         <a class="p-text--small p-pricing-table__detail{% if row.price_link.modal %} js-invoke-modal{% endif %}"
                            href="{{ row.price_link.href }}"
