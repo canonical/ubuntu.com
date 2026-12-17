@@ -1234,11 +1234,15 @@ def marketo_submit():
             user_agent=flask.request.headers.get("User-Agent"),
             referrer=flask.request.referrer,
         )
-        raise BadRequest("Missing honeypot fields (name, website)")
+        # TODO: Remove comment and block submissions after phased deployment
+        # raise BadRequest("Missing honeypot fields (name, website)")
 
-    # Check honeypot values are not set (bot submissions)
-    if honeypot_name != "" or honeypot_website != "":
-        raise BadRequest("Unexpected honeypot fields (name, website)")
+    # TODO: Remove first check after phased deployment
+    # it should fall under scripted submission check
+    if honeypot_name is not None and honeypot_website is not None:
+        # Check honeypot values are not set (bot submissions)
+        if honeypot_name != "" or honeypot_website != "":
+            raise BadRequest("Unexpected honeypot fields (name, website)")
 
     form_fields.pop("website", None)
     form_fields.pop("name", None)
