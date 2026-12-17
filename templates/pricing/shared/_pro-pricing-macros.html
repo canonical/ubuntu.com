@@ -114,30 +114,39 @@
   The header shared by the tables below it. It sticks to the top of the screen
   and its first heading names the category scrolled under it, see
   pricing-sticky-tables.js. The tables have their own headings for assistive
-  technologies.
+  technologies, so only the tooltips of the header are exposed to them.
 -#}
-{% macro sticky_header(label, headings) %}
-  <div class="p-pricing-header" data-sticky-header aria-hidden="true">
+{% macro sticky_header(label, headings, tooltips=[]) %}
+  <div class="p-pricing-header" data-sticky-header>
     <div class="p-pricing-header__cell">
-      <span class="p-pricing-table__label" data-sticky-label>
+      <span class="p-pricing-table__label" data-sticky-label aria-hidden="true">
         <span class="p-pricing-table__label-text">{{ label }}</span>
       </span>
+      {#- The tooltip of a category shows while the category is under the header -#}
+      {% for tooltip in tooltips %}
+        <span data-sticky-tooltip="{{ tooltip.id }}" hidden>
+          {{ info_tooltip(tooltip.id ~ "-heading-tooltip", tooltip.text, "About " ~ tooltip.label, "btm-center") }}
+        </span>
+      {% endfor %}
     </div>
     {% for heading in headings %}
-      <div class="p-pricing-header__cell">{{ heading | safe }}</div>
+      <div class="p-pricing-header__cell" aria-hidden="true">{{ heading | safe }}</div>
     {% endfor %}
   </div>
 {% endmacro %}
 
 {#- The (visually hidden) headings of a table under the sticky header -#}
-{% macro table_headings(first, headings) %}
+{% macro table_headings(first, headings, custom=false, first_note="") %}
   <colgroup>
     <col class="p-pricing-table__column--feature" />
     {% for heading in headings %}<col />{% endfor %}
   </colgroup>
-  <thead class="u-off-screen">
+  <thead class="u-off-screen{% if custom %} p-pricing-table__headings--custom{% endif %}">
     <tr>
-      <th scope="col">{{ first }}</th>
+      <th scope="col">
+        {{- first -}}
+        {% if first_note %}<span class="p-text--small u-text--muted p-pricing-table__detail">{{ first_note }}</span>{% endif %}
+      </th>
       {% for heading in headings %}<th scope="col">{{ heading | safe }}</th>{% endfor %}
     </tr>
   </thead>
@@ -207,19 +216,29 @@
   {% for section in data.addons %}
     {% set _ = nav_items.append({"id": section.id, "text": section.title}) %}
   {% endfor %}
+  {% set heading_tooltips = [] %}
+  {% for section in data.addons if section.heading_tooltip %}
+    {% set _ = heading_tooltips.append({"id": section.id, "text": section.heading_tooltip, "label": section.headings[0]}) %}
+  {% endfor %}
   <div class="grid-row p-pricing-section">
     <div class="grid-col-2 u-hide--small u-hide--medium">
       {{ section_navigation("Add-on categories", nav_items) }}
     </div>
     <div class="grid-col-6">
       <div class="p-pricing-tables p-pricing-tables--addons" data-sticky-tables>
-        {{ sticky_header(data.addons[0].title, ["Available for", 'List price <span class="p-text--small u-text--muted p-pricing-table__detail">Per machine / year</span>']) }}
+        {{ sticky_header(data.addons[0].title, ["Available for", 'List price <span class="p-text--small u-text--muted p-pricing-table__detail">Per machine / year</span>'], heading_tooltips) }}
+        {#- Categories with their own columns replace the headings of the sticky header while they are scrolled under it -#}
         {% for section in data.addons %}
           <section class="p-pricing-category"
                    data-sticky-title="{{ section.title }}"
+                   {% if section.headings %}data-sticky-headings='{{ section.headings | tojson }}'{% endif %}
                    {% if loop.first %}id="{{ section.id }}"{% endif %}>
             <table class="p-pricing-table" aria-label="{{ section.title }}">
-              {{ table_headings("Add-on", ["Available for", "List price per machine / year"]) }}
+              {% if section.headings %}
+                {{ table_headings(section.headings[0], section.headings[1:], true, section.heading_tooltip) }}
+              {% else %}
+                {{ table_headings("Add-on", ["Available for", "List price per machine / year"]) }}
+              {% endif %}
               <tbody>
                 {#- The first category is titled by the sticky header itself -#}
                 {% if not loop.first %}
@@ -238,28 +257,7 @@
                       {% if row.available_for_detail %}<span class="p-text--small u-text--muted p-pricing-table__detail">{{ row.available_for_detail }}</span>{% endif %}
                     </td>
                     <td>
-                      {% if row.price_table %}
-                        <table class="p-pricing-table__nested" aria-label="{{ row.name }} tiers">
-                          <thead>
-                            <tr>
-                              {% for heading in row.price_table.headers %}
-                                <th scope="col">{{ heading }}</th>
-                              {% endfor %}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {% for tier in row.price_table.rows %}
-                              <tr>
-                                {% for cell in tier %}
-                                  <td>{{ cell }}</td>
-                                {% endfor %}
-                              </tr>
-                            {% endfor %}
-                          </tbody>
-                        </table>
-                      {% else %}
-                        {{ row.price }}
-                      {% endif %}
+                      {{ row.price | safe }}
                       {% if row.price_link %}
                         <a class="p-text--small p-pricing-table__detail{% if row.price_link.modal %} js-invoke-modal{% endif %}"
                            href="{{ row.price_link.href }}"

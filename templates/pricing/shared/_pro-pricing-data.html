@@ -207,23 +207,15 @@
   {
     "id": "pro-addon-ceph-capacity",
     "title": "Ceph capacity",
+    "headings": ["Additional Ceph storage", "Available for", "Cluster capacity tier price"],
+    "heading_tooltip": "The first 576 TB per node is included with Ubuntu Pro",
     "rows": [
-      {"name": "Ceph storage beyond 576 TB per node", "available_for": "Ubuntu Pro Server with support contracts", "price": "Tiered: 150 TB to 30,000 TB+"},
-      {
-        "name": "",
-        "available_for": "",
-        "price_table": {
-          "headers": ["Additional cluster capacity", "Base tier price", "Additional per TB"],
-          "rows": [
-            ["Up to 150 TB", "$0", "$33.33"],
-            ["150 - 1,500 TB", "$5,000", "$25.00"],
-            ["1,500 - 3,000 TB", "$38,750", "$13.33"],
-            ["3,000 - 15,000 TB", "$58,750", "$6.67"],
-            ["15,000 - 30,000 TB", "$138,750", "$3.33"],
-            ["Beyond 30,000 TB", "$188,750", "$0"]
-          ]
-        }
-      }
+      {"name": "First additional 150 TB", "available_for": "Ubuntu Pro Server", "available_for_detail": "with support contracts", "price": "Additional per TB: $33.33"},
+      {"name": "Additional 150 - 1,500 TB", "available_for": "Ubuntu Pro Server", "available_for_detail": "with support contracts", "price": "Base tier price: $5,000<br/>Additional per TB: $33.33"},
+      {"name": "Additional 1,500 - 3,000 TB", "available_for": "Ubuntu Pro Server", "available_for_detail": "with support contracts", "price": "Base tier price: $38,750<br/>Additional per TB: $13.33"},
+      {"name": "Additional 3,000 - 15,000 TB", "available_for": "Ubuntu Pro Server", "available_for_detail": "with support contracts", "price": "Base tier price: $58,750<br/>Additional per TB: $6.67"},
+      {"name": "Additional 15,000 - 30,000 TB", "available_for": "Ubuntu Pro Server", "available_for_detail": "with support contracts", "price": "Base tier price: $138,750<br/>Additional per TB: $3.33"},
+      {"name": "Beyond 30,000 TB", "available_for": "Ubuntu Pro Server", "available_for_detail": "with support contracts", "price": "Base tier price: $188,750<br/>Additional per TB: $0"}
     ]
   },
   {

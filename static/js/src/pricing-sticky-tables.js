@@ -77,13 +77,24 @@ class StickyTable {
       container.querySelectorAll("[data-sticky-title]"),
     ).map((category) => {
       const marker = category.querySelector("[data-sticky-marker]");
+      const headings = category.dataset.stickyHeadings
+        ? JSON.parse(category.dataset.stickyHeadings)
+        : null;
       return {
         title: category.dataset.stickyTitle,
+        // The first heading of a category with its own headings replaces
+        // its title
+        label: headings ? headings[0] : category.dataset.stickyTitle,
+        headings,
         marker,
         target: marker || category,
       };
     });
+    this.tooltips = Array.from(
+      container.querySelectorAll("[data-sticky-tooltip]"),
+    );
     this.addLabelSizers();
+    this.addHeadingVariants();
     // Navigation links of the panel (or section) the tables are in
     const section = container.closest(".p-pricing-section");
     this.links = section
@@ -126,7 +137,7 @@ class StickyTable {
   addLabelSizers() {
     const titles = new Set([
       this.initialTitle,
-      ...this.categories.map(({ title }) => title),
+      ...this.categories.map(({ label }) => label),
     ]);
     titles.forEach((title) => {
       const sizer = document.createElement("span");
@@ -135,6 +146,60 @@ class StickyTable {
       sizer.textContent = title;
       this.label.appendChild(sizer);
     });
+  }
+
+  // The other headings of the header are swapped for those of the categories
+  // with their own. Every set stays in its cells, the inactive ones hidden, so
+  // the header keeps the height of the tallest set
+  addHeadingVariants() {
+    // The cells of the sets, by key; the usual headings have none
+    this.variants = new Map();
+    const sets = this.categories
+      .map(({ headings }) => headings)
+      .filter(Boolean);
+    if (!sets.length) {
+      return;
+    }
+
+    const cells = Array.from(
+      this.headerCell.querySelectorAll(".p-pricing-header__cell"),
+    ).slice(1);
+    const usual = cells.map((cell) => {
+      cell.classList.add("has-variants");
+      const variant = document.createElement("span");
+      variant.className = "p-pricing-header__variant is-active";
+      variant.append(...cell.childNodes);
+      cell.appendChild(variant);
+      return variant;
+    });
+    this.variants.set("", usual);
+
+    sets.forEach((headings) => {
+      const key = headings.join("\n");
+      if (this.variants.has(key)) {
+        return;
+      }
+      this.variants.set(
+        key,
+        cells.map((cell, index) => {
+          const variant = document.createElement("span");
+          variant.className = "p-pricing-header__variant";
+          variant.setAttribute("aria-hidden", "true");
+          variant.textContent = headings[index + 1] || "";
+          cell.appendChild(variant);
+          return variant;
+        }),
+      );
+    });
+  }
+
+  showHeadings(headings) {
+    const active = this.variants.get(headings ? headings.join("\n") : "");
+    this.variants.forEach((variants) =>
+      variants.forEach((variant) =>
+        variant.classList.toggle("is-active", variants === active),
+      ),
+    );
   }
 
   // Tables of hidden tab panels have no layout
@@ -167,9 +232,13 @@ class StickyTable {
 
     swapLabel(
       this.label,
-      active < 0 ? this.initialTitle : this.categories[active].title,
+      active < 0 ? this.initialTitle : this.categories[active].label,
     );
+    this.showHeadings(active < 0 ? null : this.categories[active].headings);
     const activeId = this.categories[Math.max(active, 0)].target.id;
+    this.tooltips.forEach((tooltip) => {
+      tooltip.hidden = tooltip.dataset.stickyTooltip !== activeId;
+    });
     this.links.forEach((link) => {
       const isActive = link.hash === `#${activeId}`;
       link.classList.toggle("is-active", isActive);

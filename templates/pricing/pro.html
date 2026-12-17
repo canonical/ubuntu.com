@@ -19,6 +19,22 @@
   https://docs.google.com/document/d/1Ynk0iLa9hjrdich6ATTsybtPbDwW_k4vRI0nk_HNhcI/edit
 {% endblock meta_copydoc %}
 
+{#- Without JavaScript the sticky header does not swap to the headings of the categories with their own columns, so their tables show them -#}
+{% block head_extra %}
+  <noscript>
+    <style nonce="{{ csp_nonce }}">
+      html .p-pricing-table__headings--custom.u-off-screen:not(:focus):not(:active) {
+        clip-path: none;
+        height: auto;
+        overflow: visible;
+        position: static;
+        white-space: normal;
+        width: auto;
+      }
+    </style>
+  </noscript>
+{% endblock head_extra %}
+
 {% block body_class %}
   is-paper
 {% endblock body_class %}
