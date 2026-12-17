@@ -5,6 +5,7 @@
 {% from "_macros/vf_basic-section.jinja" import vf_basic_section %}
 {% from "_macros/vf_resources.jinja" import vf_resources %}
 {% from "_macros/vf_cta-section.jinja" import vf_cta_section %}
+{% from "macros/_macro-lite-video.jinja" import lite_video with context %}
 
 {% block title %}Zephyr LTS – up to 15 years of security maintenance{% endblock %}
 
@@ -48,7 +49,7 @@
           "primary": {
             "content_html": "Get started with Zephyr LTS",
             "attrs": {
-              "href": "/zephyr/docs/tutorials/get-started-with-workshop"
+              "href": "https://ubuntu.com/zephyr/docs/26.04/tutorials/get-started-with-workshop/"
             }
           },
           "secondaries": [
@@ -96,13 +97,13 @@
 
     {%- if slot == 'description' -%}
       <p>
-        Focus on a great customer experience, not compliance. Available as part of <a href="/pro/devices">Ubuntu Pro for Devices</a>, Zephyr LTS brings the predictability of the Ubuntu release cycle to microcontroller devices. Starting with <a href="/zephyr/docs/tutorials/get-started-with-workshop">Zephyr 26.04 LTS</a>, Canonical will release a Zephyr distribution every 2 years for long-term supported releases, and every 6 months for interim releases.
+        Focus on a great customer experience, not compliance. Available as part of <a href="/pro/devices">Ubuntu Pro for Devices</a>, Zephyr LTS brings the predictability of the Ubuntu release cycle to microcontroller devices. Starting with <a href="https://ubuntu.com/zephyr/docs/26.04/tutorials/get-started-with-workshop/">Zephyr 26.04 LTS</a>, Canonical will release a Zephyr distribution every 2 years for long-term supported releases, and every 6 months for interim releases.
       </p>
     {%- endif -%}
 
     {%- if slot == 'cta' -%}
       <div class="p-cta-block">
-        <a href="/zephyr/docs/tutorials/get-started-with-workshop"
+        <a href="https://ubuntu.com/zephyr/docs/26.04/tutorials/get-started-with-workshop/"
            class="p-button">Get started</a>
         <a href="/contact-us"
            class="js-invoke-modal"
@@ -182,7 +183,7 @@
             {
               "content_html": "Learn more",
               "attrs": {
-                "href": "/zephyr/docs/"
+                "href": "https://ubuntu.com/zephyr/docs/26.04/"
               }
             }
           ]
@@ -191,6 +192,26 @@
     ]
   ) }}
 
+  {% set video_title = "Agentic embedded development with Zephyr" %}
+  {{ vf_basic_section(
+    title={"text": video_title},
+    items=[
+      {
+        "type": "description",
+        "item": {
+          "type": "html",
+          "content": lite_video(video_id="mX9_AM9iaGY", video_title=video_title)
+        }
+      },
+      {
+        "type": "description",
+        "item": {
+          "type": "text",
+          "content": "Learn more about agentic embedded development with Canonical Workshop and Zephyr."
+        }
+      }
+    ]
+  ) }}
 
   <div class="p-resources zephyr-resources">
   {% call(slot) vf_resources(
@@ -209,7 +230,7 @@
                   "title": {
                     "text": "Getting started with Zephyr LTS",
                     "link_attrs": {
-                      "href": "/zephyr/docs/tutorials/get-started-with-workshop"
+                      "href": "https://ubuntu.com/zephyr/docs/26.04/tutorials/get-started-with-workshop/"
                     }
                   },
                 },
