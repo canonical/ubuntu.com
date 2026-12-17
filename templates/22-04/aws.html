@@ -10,7 +10,7 @@
 {% block title %}Ubuntu 22.04 LTS (Jammy Jellyfish){% endblock %}
 
 {% block meta_description %}
-  Ubuntu 22.04 LTS (Jammy Jellyfish) reaches end of standard support on 31 May 2027. Ubuntu Pro extends security maintenance and support until 2032 (2037 with Legacy add-on).
+  Ubuntu 22.04 LTS (Jammy Jellyfish) reaches end of standard support on May 31, 2027. Ubuntu Pro extends security maintenance and support until 2032 (2037 with Legacy add-on).
 {% endblock %}
 
 {% block meta_copydoc %}https://docs.google.com/document/d/1Y4wrkLg9vTB2WQYu9ohtvhzGtpEqPFco8FtENBADTA4/edit?usp=sharing{% endblock meta_copydoc %}
@@ -23,7 +23,7 @@
 
   {%- call(slot) vf_hero(
     title_text="Ubuntu 22.04 LTS (Jammy Jellyfish)",
-    subtitle_text='End of standard support <br class="u-hide-small u-hide-medium" />Upgrade to Ubuntu Pro',
+    subtitle_text='End of standard support <br />Upgrade to Ubuntu Pro',
     layout="50/50",
     blocks=[
       {
@@ -52,7 +52,7 @@
   ) -%}
   {%- endcall -%}
 
-  {{ vf_basic_section(title={"text": "End of standard support on 31 May 2027"},
+  {{ vf_basic_section(title={"text": "End of standard support on May 31, 2027"},
     items=[
       {
         "type": "image",
@@ -95,7 +95,7 @@
         "type": "description",
         "item": {
           "type": "html",
-          "content": "<p>You can either migrate to the newer LTS or upgrade to Ubuntu Pro.</p><p>With Ubuntu Pro, the 22.04 LTS will be fully supported until 2032 (until 2037 with a Legacy add-on).</p><p>Ubuntu Pro is free for personal and small-scale commercial use on up to 5 machines. Paid plans with metered and transparent, per-machine pricing are available on AWS for large-scale deployments.</p><p>Get Ubuntu 26.04 on AWS Marketplace (<a href='https://aws.amazon.com/marketplace/pp/prodview-gdd5gq654356i'>AMD64</a> | <a href='https://aws.amazon.com/marketplace/pp/prodview-55lhsdeuhxiia'>Graviton</a>)</p><p>Or visit our <a href='/aws/docs/aws-how-to/instances/find-ubuntu-images/'>documentation page</a> for other versions.</p>"
+          "content": "<p>You can either migrate to the newer LTS or upgrade to Ubuntu Pro.</p><p>With Ubuntu Pro, the 22.04 LTS will be fully supported until 2032 (until 2037 with a Legacy add-on).</p><p>Ubuntu Pro is free for personal and small-scale commercial use on up to five machines. Paid plans with metered and transparent, per-machine pricing are available on AWS for large-scale deployments.</p><p>Get Ubuntu 22.04 on AWS Marketplace (<a href='https://aws.amazon.com/marketplace/pp/prodview-gdd5gq654356i'>AMD64</a> | <a href='https://aws.amazon.com/marketplace/pp/prodview-55lhsdeuhxiia'>Graviton</a>)</p><p>Or visit our <a href='/aws/docs/aws-how-to/instances/find-ubuntu-images/'>documentation page</a> for other versions.</p>"
         }
       },
       {
@@ -142,16 +142,16 @@
       {
         "type": "description",
         "item": {
-          "type": "html",
-          "content": "<p>There is no direct upgrade path from 22.04 LTS to Ubuntu 26.04 LTS. You can either upgrade to Ubuntu 24.04 LTS and then to Ubuntu 26.04 LTS, or redeploy your workload onto a fresh Ubuntu 26.04 LTS instance.</p>"
+          "type": "text",
+          "content": "There is no direct upgrade path from 22.04 LTS to Ubuntu 26.04 LTS. You can either upgrade to Ubuntu 24.04 LTS and then to Ubuntu 26.04 LTS, or redeploy your workload onto a fresh Ubuntu 26.04 LTS instance."
         }
       },
       {
         "type": "list",
         "item": {
           "list_items": [
-            {"content": "<a href=\"/server/docs/how-to/software/upgrade-your-release/\">Ubuntu Server upgrade guide&nbsp;&rsaquo;</a>"},
-            {"content": "<a href=\"/tutorials/upgrading-ubuntu-desktop#1-before-you-start\">Ubuntu Desktop upgrade guide&nbsp;&rsaquo;</a>"}
+            {"content": "<a href='/server/docs/how-to/software/upgrade-your-release/'>Ubuntu Server upgrade guide&nbsp;&rsaquo;</a>"},
+            {"content": "<a href='/tutorials/upgrading-ubuntu-desktop#1-before-you-start'>Ubuntu Desktop upgrade guide&nbsp;&rsaquo;</a>"}
           ]
         }
       }
@@ -183,7 +183,7 @@
     {%- if slot == "title" -%}
       <h2>
         What do you get with
-        <br class="u-hide-small u-hide-medium" />
+        <br class="u-hide--small u-hide--medium" />
         Ubuntu Pro for 22.04 LTS?
       </h2>
     {%- endif -%}
@@ -193,7 +193,10 @@
         Standard Security Maintenance of an Ubuntu LTS release covers packages that reside in the Main Ubuntu repository for a period of five years.
       </p>
       <p>
-        For continued security beyond the standard five-year maintenance period, Ubuntu Pro delivers security maintenance to a wide range of binary packages that are commonly used in cloud and server workloads beyond the standard support. Additionally, Ubuntu Pro also covers packages in the Ubuntu Universe repository.
+        For continued security beyond the standard five-year maintenance period, Ubuntu Pro delivers security maintenance to a wide range of binary packages that are commonly used in cloud and server workloads beyond the standard support.
+      </p>
+      <p>
+        Additionally, Ubuntu Pro also covers packages in the Ubuntu Universe repository.
       </p>
     {%- endif -%}
 
@@ -267,7 +270,6 @@
             "contents": [
               {
                 "type": "description",
-                "padding": "shallow",
                 "item": {
                   "type": "html",
                   "content": "<p>Pay as you go with metered billing added directly to your existing AWS invoice, or choose an annual subscription.</p><p><strong>Choose one of the two ways to upgrade:</strong></p>"
@@ -282,7 +284,7 @@
         "bullet_type": "number",
         "items": [
           {
-            "title_text": "Launch fresh instances.",
+            "title_text": "Launch fresh instances",
             "contents": [
               {
                 "type": "description",
@@ -294,7 +296,7 @@
             ]
           },
           {
-            "title_text": "Upgrade in place.",
+            "title_text": "Upgrade in place",
             "contents": [
               {
                 "type": "description",
