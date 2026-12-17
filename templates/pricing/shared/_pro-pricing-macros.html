@@ -188,9 +188,11 @@
               </tbody>
             </table>
             {% if category.notes %}
+              {% for note in category.notes %}
               <div class="p-cta-block p-pricing-notes">
-                {% for note in category.notes %}<p>{{ note | safe }}</p>{% endfor %}
+                <p>{{ note | safe }}</p>
               </div>
+              {% endfor %}
             {% endif %}
           </section>
         {% endfor %}
