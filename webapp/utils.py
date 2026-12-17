@@ -1,4 +1,4 @@
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 import dateutil.parser
 import flask
@@ -21,11 +21,13 @@ REDIRECT_ALLOWED_DOMAINS = (
 # Browsers strip these from both ends of a URL before parsing it.
 _C0_CONTROL_OR_SPACE = "".join(chr(code) for code in range(0x21))
 
+# Browsers drop tabs and newlines inside URLs and read "\" as "/".
+_BROWSER_NORMALISE = str.maketrans("\\", "/", "\t\r\n")
 
-def _is_allowed_redirect_host(netloc, hostname):
-    if flask.has_request_context() and netloc == flask.request.host:
-        return True
-    return any(
+
+def _is_allowed_redirect_host(parts):
+    hostname = (parts.hostname or "").rstrip(".")
+    return parts.netloc == flask.request.host or any(
         hostname == domain or hostname.endswith(f".{domain}")
         for domain in REDIRECT_ALLOWED_DOMAINS
     )
@@ -42,36 +44,24 @@ def safe_redirect_url(url, default="/"):
     if not url:
         return default
 
-    # Browsers ignore tabs and newlines inside URLs and read backslashes
-    # as slashes, so normalise those before parsing.
-    url = url.strip(_C0_CONTROL_OR_SPACE).replace("\\", "/")
-    for char in "\t\r\n":
-        url = url.replace(char, "")
+    url = url.strip(_C0_CONTROL_OR_SPACE).translate(_BROWSER_NORMALISE)
 
     try:
         parts = urlsplit(url)
     except ValueError:
         return default
 
-    path = parts.path
-    if parts.query:
-        path += "?" + parts.query
-    if parts.fragment:
-        path += "#" + parts.fragment
-
     if not parts.scheme and not parts.netloc:
-        return "/" + path.lstrip("/")
+        return "/" + urlunsplit(parts._replace(path=parts.path.lstrip("/")))
 
-    hostname = (parts.hostname or "").rstrip(".")
     if (
-        parts.scheme not in ("http", "https")
-        or "@" in parts.netloc
-        or not _is_allowed_redirect_host(parts.netloc, hostname)
+        parts.scheme in ("http", "https")
+        and "@" not in parts.netloc
+        and _is_allowed_redirect_host(parts)
     ):
-        return default
+        return urlunsplit(parts)
 
-    scheme = "https://" if parts.scheme == "https" else "http://"
-    return scheme + parts.netloc + path
+    return default
 
 
 def strtobool(value):

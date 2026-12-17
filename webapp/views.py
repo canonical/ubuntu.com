@@ -253,7 +253,7 @@ def releasenotes_redirect():
         if version == release["Version"]:
             version_tuple = release["VersionTuple"]
             if version_tuple == (22, 4) or version_tuple >= (24, 4):
-                return flask.redirect(f"{base_uri}{release['Version']}/")
+                return flask.redirect(f"{base_uri}{version}/")
 
             release_slug = release["Name"].replace(" ", "")
             return flask.redirect(

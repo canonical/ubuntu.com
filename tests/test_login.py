@@ -1,7 +1,11 @@
 import unittest
+from unittest.mock import Mock
+
+from requests.exceptions import HTTPError
 
 # Local
 from webapp.app import app
+from webapp.shop.api.ua_contracts.api import UnauthorizedErrorView
 
 
 class LogoutRedirects(unittest.TestCase):
@@ -65,3 +69,18 @@ class LoginRedirects(unittest.TestCase):
             self.assertEqual(302, response.status_code)
 
             self.assertEqual("/", response.location)
+
+
+class ExpiredTokenRedirects(unittest.TestCase):
+    def test_redirects_to_current_page(self):
+        error = UnauthorizedErrorView(
+            HTTPError(response=Mock(status_code=401))
+        )
+
+        for url in ["/pro", "/pro?page=2"]:
+            with app.test_request_context(url):
+                response = app.handle_user_exception(error)
+
+            self.assertEqual(302, response.status_code)
+
+            self.assertEqual(url, response.location)
