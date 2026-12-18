@@ -84,3 +84,21 @@ class ExpiredTokenRedirects(unittest.TestCase):
             self.assertEqual(302, response.status_code)
 
             self.assertEqual(url, response.location)
+
+    def test_stays_on_site_for_slash_tricks(self):
+        error = UnauthorizedErrorView(
+            HTTPError(response=Mock(status_code=401))
+        )
+
+        for path, location in [
+            ("//evil.example/pro", "/evil.example/pro"),
+            ("/\\evil.example/pro", "/"),
+        ]:
+            with app.test_request_context(
+                environ_overrides={"PATH_INFO": path}
+            ):
+                response = app.handle_user_exception(error)
+
+            self.assertEqual(302, response.status_code)
+
+            self.assertEqual(location, response.location)
