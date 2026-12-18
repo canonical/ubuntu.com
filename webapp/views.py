@@ -49,6 +49,7 @@ from webapp.marketo import MarketoAPI
 from webapp.utils import format_community_event_time, safe_redirect_url
 from webapp.constants import (
     ENGAGE_UI_TRANSLATIONS,
+    MARKETO_BLOCKED_USER_AGENT_PREFIXES,
     MARKETO_INJECTION_PATTERNS,
     MARKETO_NON_LEAD_FIELDS,
 )
@@ -1210,6 +1211,10 @@ def get_marketo_required_fields(form_id):
 
 
 def marketo_submit():
+    user_agent = flask.request.headers.get("User-Agent", "").strip().lower()
+    if user_agent.startswith(MARKETO_BLOCKED_USER_AGENT_PREFIXES):
+        raise BadRequest("Unsupported client")
+
     form_fields = {}
     for key in flask.request.form:
         # Skip keys that start with '_radio_' to avoid marketo errors
@@ -1222,21 +1227,39 @@ def marketo_submit():
             if "utm_content" in form_fields:
                 form_fields["utmcontent"] = form_fields.pop("utm_content")
 
-    # Check honeypot values are not set
-    # There is logically difference between None and empty string here.
-    # 1. The first if check, we are working with a form that contains honeypots
-    # 2. The second that checks for empty string is actually testing if the
-    # honeypots have been triggered
-
     honeypot_name = flask.request.form.get("name")
     honeypot_website = flask.request.form.get("website")
 
+    # Reject submissions with missing honeypot fields (scripted submission)
+    if honeypot_name is None or honeypot_website is None:
+        # Real browsers always send these fields, so a miss may mean a
+        # legitimate form is broken
+        marketo_sentry_report(
+            "Marketo submission missing honeypot fields",
+            form_id=flask.request.form.get("formid"),
+            missing_fields=[
+                field
+                for field, value in (
+                    ("name", honeypot_name),
+                    ("website", honeypot_website),
+                )
+                if value is None
+            ],
+            user_agent=flask.request.headers.get("User-Agent"),
+            referrer=flask.request.referrer,
+        )
+        # TODO: Remove comment and block submissions after phased deployment
+        # raise BadRequest("Missing honeypot fields (name, website)")
+
+    # TODO: Remove first check after phased deployment
+    # it should fall under scripted submission check
     if honeypot_name is not None and honeypot_website is not None:
+        # Check honeypot values are not set (bot submissions)
         if honeypot_name != "" or honeypot_website != "":
             raise BadRequest("Unexpected honeypot fields (name, website)")
-        else:
-            form_fields.pop("website", None)
-            form_fields.pop("name", None)
+
+    form_fields.pop("website", None)
+    form_fields.pop("name", None)
 
     referrer = safe_redirect_url(
         flask.request.referrer, default="https://ubuntu.com"
