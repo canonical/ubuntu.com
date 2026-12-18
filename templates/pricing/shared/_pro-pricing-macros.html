@@ -118,14 +118,19 @@
 -#}
 {% macro sticky_header(label, headings, tooltips=[]) %}
   <div class="p-pricing-header" data-sticky-header>
-    <div class="p-pricing-header__cell">
+    <div class="p-pricing-header__cell{% if tooltips %} has-tooltips{% endif %}">
       <span class="p-pricing-table__label" data-sticky-label aria-hidden="true">
         <span class="p-pricing-table__label-text">{{ label }}</span>
       </span>
-      {#- The tooltip of a category shows while the category is under the header -#}
+      {#-
+        The tooltip of a category shows while the category is under the header.
+        It follows a hidden copy of the heading laid over it, so it sits right
+        after the heading's last word however the heading wraps.
+      -#}
       {% for tooltip in tooltips %}
-        <span data-sticky-tooltip="{{ tooltip.id }}" hidden>
-          {{ info_tooltip(tooltip.id ~ "-heading-tooltip", tooltip.text, "About " ~ tooltip.label, "btm-center") }}
+        <span class="p-pricing-header__tooltip" data-sticky-tooltip="{{ tooltip.id }}" hidden>
+          <span class="p-pricing-header__tooltip-spacer" aria-hidden="true">{{ tooltip.label }}</span>
+          {{- info_tooltip(tooltip.id ~ "-heading-tooltip", tooltip.text, "About " ~ tooltip.label, "btm-center") | trim -}}
         </span>
       {% endfor %}
     </div>
@@ -243,7 +248,12 @@
                 {#- The first category is titled by the sticky header itself -#}
                 {% if not loop.first %}
                   <tr class="p-pricing-table__title" id="{{ section.id }}" data-sticky-marker>
-                    <th scope="rowgroup" colspan="3">{{ section.title }}</th>
+                    <th scope="rowgroup" colspan="3">
+                      {{ section.title }}
+                      {% if section.heading_tooltip %}
+                        {{ info_tooltip(section.id ~ "-title-tooltip", section.heading_tooltip, "About " ~ section.title, "right") }}
+                      {% endif %}
+                    </th>
                   </tr>
                 {% endif %}
                 {% for row in section.rows %}

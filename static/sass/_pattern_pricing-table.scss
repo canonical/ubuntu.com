@@ -10,6 +10,7 @@ $pricing-table-sticky-offset: var(
   #{$pricing-sticky-header-height}
 );
 $pricing-label-swap-duration: 240ms;
+$pricing-header-tooltip-width: 1rem + $sph--x-small;
 
 @mixin ubuntu-p-pricing-table {
   // Vanilla's tabs clip their overflow, which stops the sticky table headers
@@ -170,17 +171,37 @@ $pricing-label-swap-duration: 240ms;
   }
 
   .p-pricing-header__cell:first-child {
-    align-items: flex-start;
-    display: flex;
+    align-items: start;
+    display: grid;
     padding-right: 0;
+
+    &.has-tooltips {
+      padding-right: $pricing-header-tooltip-width;
+    }
+  }
+
+  .p-pricing-header__cell:first-child > * {
+    grid-area: 1 / 1;
+  }
+
+  .p-pricing-header__tooltip {
+    pointer-events: none;
+  }
+
+  .p-pricing-header__tooltip-spacer {
+    visibility: hidden;
+  }
+
+  // The icon takes no room in its line so it never wraps on its own: it
+  // overflows into the room left for it
+  .p-pricing-header .p-pricing-tooltip {
+    margin-left: $sph--x-small;
+    margin-right: -$pricing-header-tooltip-width;
+    pointer-events: auto;
   }
 
   // The headings swapped by the categories with their own sit in the same
   // cell, so the cell is as tall as the tallest of them
-  .p-pricing-header .p-pricing-tooltip {
-    margin-left: $sph--x-small;
-  }
-
   .p-pricing-header__cell.has-variants {
     display: grid;
   }
