@@ -58,9 +58,10 @@
         </p>
       </div>
       <div class="col" id="ubuntu-pro-ebook">
-        {% with id="4393", returnURL="/azure/ebook/thank-you", cta="Get the eBook", cta_class="p-button--positive" %}
-          {% include "engage/shared/_en_engage_form.html" %}
-        {% endwith %}
+        {{ load_form("/engage",
+                      formId="4393",
+                      returnUrl="/azure/ebook/thank-you",
+                      cta="Get the eBook") | safe }}
       </div>
     </div>
   </section>

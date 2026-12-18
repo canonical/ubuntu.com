@@ -72,6 +72,7 @@ from webapp.shop.advantage.views import (
     cancel_trial,
     delete_account_user_role,
     get_account_offers,
+    get_account_tos,
     get_account_users,
     get_activate_view,
     get_advantage_offers,
@@ -91,6 +92,7 @@ from webapp.shop.advantage.views import (
     pro_get_request_attributes,
     pro_page_view,
     put_account_user_role,
+    put_account_tos,
     put_contract_entitlements,
 )
 from webapp.shop.views import (
@@ -415,6 +417,16 @@ app.add_url_rule(
     "/pro/accounts/<account_id>/user",
     view_func=delete_account_user_role,
     methods=["DELETE"],
+)
+app.add_url_rule(
+    "/pro/accounts/<account_id>/tos",
+    view_func=get_account_tos,
+    methods=["GET"],
+)
+app.add_url_rule(
+    "/pro/accounts/<account_id>/tos",
+    view_func=put_account_tos,
+    methods=["PUT"],
 )
 app.add_url_rule("/pro/subscribe", view_func=advantage_shop_view)
 app.add_url_rule("/pro/subscribe/blender", view_func=blender_shop_view)
@@ -971,6 +983,7 @@ app.add_url_rule(
 # "developer-diaries". Anonymous reads, so only public topics are
 # published and the admin API bucket is left alone. Own session, as
 # the shared one carries the admin API key headers.
+developer_diaries_path = "/developer-diaries"
 developer_diaries = Articles(
     api=DiscourseAPI(
         base_url="https://discourse.ubuntu.com/",
@@ -978,17 +991,17 @@ developer_diaries = Articles(
         cache=ResponseCache(ttl=300),
     ),
     tag="developer-diaries",
-    url_prefix="/community/developer-diaries",
+    url_prefix=developer_diaries_path,
     hidden_tags=["blog", "featured"],
 )
 
 app.add_url_rule(
-    "/community/developer-diaries",
+    developer_diaries_path,
     view_func=build_developer_diaries_index(developer_diaries),
 )
 
 app.add_url_rule(
-    "/community/developer-diaries/<slug>",
+    f"{developer_diaries_path}/<slug>",
     view_func=build_developer_diaries_article(developer_diaries),
 )
 
@@ -1136,28 +1149,6 @@ app.add_url_rule(
     view_func=subscription_centre,
     methods=["GET", "POST"],
 )
-
-
-# HPE blog section
-def render_blogs():
-    blogs = BlogViews(
-        api=BlogAPI(
-            session=session, thumbnail_width=555, thumbnail_height=311
-        ),
-        excluded_tags=[3408, 3960, 4491, 3599],
-        category_ids=[4877],
-        tag_ids=[4307],
-        per_page=3,
-        blog_title="HPE blogs",
-    )
-    hpe_articles = blogs.get_tag("hpe")
-    return flask.render_template(
-        "/hpe/index.html", blogs=hpe_articles["articles"]
-    )
-
-
-app.add_url_rule("/hpe", view_func=render_blogs)
-
 
 draft_blogs = BlogViews(
     api=BlogAPI(

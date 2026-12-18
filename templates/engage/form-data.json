@@ -1,5 +1,28 @@
 {
   "form": {
+    "/engage": {
+      "templatePath": "/engage/base.html",
+      "formData": {
+        "layout": "compact",
+        "formId": "6078",
+        "submitLabel": "Download the whitepaper"
+      },
+      "fieldsets": [
+        {
+          "title": "About you",
+          "id": "about-you",
+          "noCommentsFromLead": true,
+          "fields": [
+            {
+              "type": "tel",
+              "id": "phone",
+              "label": "Mobile/cell phone number",
+              "isRequired": true
+            }
+          ]
+        }
+      ]
+    },
     "/engage/de/warum-openstack": {
       "templatePath": "/engage/de_why-openstack.html",
       "childrenPaths": [

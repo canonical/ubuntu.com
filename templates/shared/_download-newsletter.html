@@ -53,6 +53,28 @@
       By submitting this form, I confirm that I have read and agree to <a href="https://canonical.com/legal/data-privacy/contact">Canonical's Privacy Notice</a> and <a href="https://canonical.com/legal/data-privacy">Privacy Policy</a>.
     </p>
     <hr class="p-rule" />
+    {# These are honey pot fields to catch bots #}
+    <div class="u-off-screen">
+      <label class="website" for="website">Website:</label>
+      <input name="website"
+             type="text"
+             class="website"
+             autocomplete="off"
+             value=""
+             id="website"
+             tabindex="-1" />
+    </div>
+    <div class="u-off-screen">
+      <label class="name" for="name">Name:</label>
+      <input name="name"
+             type="text"
+             class="name"
+             autocomplete="off"
+             value=""
+             id="name"
+             tabindex="-1" />
+    </div>
+    {# End of honey pots #}
     <button type="submit" class="p-button--positive">Subscribe now</button>
   </div>
 

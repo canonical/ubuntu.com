@@ -1,0 +1,15 @@
+{
+  "scope": "https://ubuntu.com/security",
+  "depth": 2,
+  "timeout": 20,
+  "accept": "200..=299,401,403",
+  "exclude": [
+    "https://res\\.cloudinary\\.com",
+    "q_auto",
+    "fl_sanitize",
+    "c_fill",
+    "e_sharpen",
+    "w_[0-9]*",
+    "h_[0-9]*"
+  ]
+}

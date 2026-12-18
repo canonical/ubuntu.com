@@ -1,0 +1,314 @@
+{% extends "22-04/base_22-04.html" %}
+
+{% from "_macros/vf_hero.jinja" import vf_hero %}
+{% from "_macros/vf_basic-section.jinja" import vf_basic_section %}
+{% from "_macros/vf_cta-section.jinja" import vf_cta_section %}
+{% from "_macros/vf_tiered-list.jinja" import vf_tiered_list %}
+{% from "_macros/vf_quote-wrapper.jinja" import vf_quote_wrapper %}
+
+{% block title %}Ubuntu 22.04 LTS (Jammy Jellyfish){% endblock %}
+
+{% block meta_description %}
+  Ubuntu 22.04 LTS (Jammy Jellyfish) reaches end of standard support on 31 May 2027. Ubuntu Pro extends security maintenance and support until 2032 (2037 with Legacy add-on).
+{% endblock %}
+
+{% block meta_copydoc %}https://docs.google.com/document/d/1Rdo0Tko9J9hpbvat1bdkbPOt-8SXZB1PQ5ajmVkKNQk/edit?tab=t.0{% endblock meta_copydoc %}
+
+{% block body_class %}
+  is-paper
+{% endblock body_class %}
+
+{% block content %}
+
+  {%- call(slot) vf_hero(
+    title_text="Ubuntu 22.04 LTS (Jammy Jellyfish)",
+    subtitle_text='End of standard support <br class="u-hide-small u-hide-medium" />Upgrade to Ubuntu Pro',
+    layout="50/50",
+    blocks=[
+      {
+        "type": "description",
+        "padding": "shallow",
+        "item": {
+          "type": "html",
+          "content": "<p>Ubuntu 22.04 LTS (Jammy Jellyfish) was released on April 21, 2022, bringing cloud confidential computing, real-time kernel for industrial applications, and enterprise Active Directory, PCI-DSS, HIPAA, FIPS and FedRAMP compliance, among others.</p>"
+        }
+      },
+      {
+        "type": "cta-block",
+        "padding": "shallow",
+        "item": {
+          "primary": {
+            "content_html": "Start a free trial",
+            "attrs": {"href": "/pro/free-trial"}
+          }
+        }
+      },
+      {
+        "type": "image",
+        "item": {
+          "aspect_ratio": "3-2",
+          "is_cover": true,
+          "attrs": {
+            "src": "https://assets.ubuntu.com/v1/5cfc9bb9-here_imge_jellyfish.png",
+            "alt": "",
+            "width": "1200",
+            "height": "800",
+            "loading": "auto"
+          }
+        }
+      }
+    ]
+  ) -%}
+  {%- endcall -%}
+
+  {{ vf_basic_section(title={"text": "End of standard support on 31 May 2027"},
+    items=[
+      {
+        "type": "image",
+        "padding": "shallow",
+        "item": {
+          "aspect_ratio": "3-2",
+          "is_cover": true,
+          "attrs": {
+            "src": "https://assets.ubuntu.com/v1/945cb858-update_image.png",
+            "alt": "",
+            "width": "1200",
+            "height": "800",
+            "loading": "lazy"
+          }
+        }
+      },
+      {
+        "type": "description",
+        "item": {
+          "type": "text",
+          "content": "Transitioning to the latest operating system, such as Ubuntu 26.04 LTS, is important for performance, hardware enablement and new technology benefits, and is recommended for new instances. But it might be a more complex process for existing deployments."
+        }
+      },
+      {
+        "type": "cta-block",
+        "padding": "shallow",
+        "item": {
+          "link": {
+            "content_html": "Learn more about Ubuntu Pro on public clouds&nbsp;&rsaquo;",
+            "attrs": {"href": "/cloud/public-cloud"}
+          }
+        }
+      }
+    ],
+    override_last_item_padding=True) }}
+
+  {{ vf_basic_section(title={"text": "What are your options?"},
+    items=[
+      {
+        "type": "description",
+        "item": {
+          "type": "html",
+          "content": "<p>You can either migrate to the newer LTS or upgrade to Ubuntu Pro.</p><p>With Ubuntu Pro, the 22.04 LTS will be fully supported until 2032 (until 2037 with a Legacy add-on).</p><p>Ubuntu Pro is free for personal and small-scale commercial use on up to 5 machines. Paid plans with transparent, per-machine pricing are available for large-scale deployments.</p>"
+        }
+      },
+      {
+        "type": "cta-block",
+        "item": {
+          "secondaries": [
+            {
+              "content_html": "Download newer releases",
+              "attrs": {"href": "/download"}
+            }
+          ],
+          "link": {
+            "content_html": "Contact us to discuss your options&nbsp;&rsaquo;",
+            "attrs": {"href": "/contact-us/form?product=pro"}
+          }
+        }
+      }
+    ]) }}
+
+  {{ vf_basic_section(title={"text": "Security updates for Ubuntu 22.04 LTS, with Ubuntu Pro"},
+    items=[
+      {
+        "type": "image",
+        "padding": "shallow",
+        "item": {
+          "aspect_ratio": "3-2",
+          "is_cover": true,
+          "attrs": {
+            "src": "https://assets.ubuntu.com/v1/0277fae5-secury_image.png",
+            "alt": "",
+            "width": "1200",
+            "height": "800",
+            "loading": "lazy"
+          }
+        }
+      },
+      {
+        "type": "description",
+        "item": {
+          "type": "text",
+          "content": "The Ubuntu Security Team is dedicated to providing timely security updates for packages on Ubuntu 22.04 LTS."
+        }
+      }
+    ]) }}
+
+  {{ vf_basic_section(title={"text": "Expanded Security Maintenance (ESM) for 22.04 LTS"},
+    items=[
+      {
+        "type": "description",
+        "item": {
+          "type": "html",
+          "content": "<p><a href='/security/esm'>Expanded Security Maintenance</a> (ESM) provides extended Linux kernel and userspace security updates.</p><p>ESM is free on up to five machines and for broader enterprise use through an <a href='/pro'>Ubuntu Pro subscription</a>.</p><p>The subscription also includes additional services such as FIPS-compliant modules and the Ubuntu Livepatch Service to apply critical kernel patches to avoid unplanned downtime.</p>"
+        }
+      },
+      {
+        "type": "cta-block",
+        "padding": "shallow",
+        "item": {
+          "link": {
+            "content_html": "Learn more about Ubuntu Livepatch&nbsp;&rsaquo;",
+            "attrs": {"href": "/security/livepatch"}
+          }
+        }
+      }
+    ],
+    override_last_item_padding=True) }}
+
+  {{ vf_basic_section(title={"text": "Upgrading to Ubuntu 24.04 LTS, or Ubuntu 26.04 LTS fresh install"},
+    items=[
+      {
+        "type": "description",
+        "item": {
+          "type": "html",
+          "content": "<p>There is no direct upgrade path from 22.04 LTS to Ubuntu 26.04 LTS. You can either upgrade to Ubuntu 24.04 LTS and then to Ubuntu 26.04 LTS, or redeploy your workload onto a fresh Ubuntu 26.04 LTS instance.</p>"
+        }
+      },
+      {
+        "type": "list",
+        "item": {
+          "list_items": [
+            {"content": "<a href=\"/server/docs/how-to/software/upgrade-your-release/\">Ubuntu Server upgrade guide&nbsp;&rsaquo;</a>"},
+            {"content": "<a href=\"/tutorials/upgrading-ubuntu-desktop#1-before-you-start\">Ubuntu Desktop upgrade guide&nbsp;&rsaquo;</a>"}
+          ]
+        }
+      }
+    ]) }}
+
+  {%- call(slot) vf_tiered_list(is_description_full_width_on_desktop=false, is_list_full_width_on_tablet=false) -%}
+    {%- if slot == "title" -%}
+      <h2>
+        What do you get with
+        <br class="u-hide-small u-hide-medium" />
+        Ubuntu Pro for 22.04 LTS?
+      </h2>
+    {%- endif -%}
+
+    {%- if slot == "description" -%}
+      <p>
+        Standard Security Maintenance of an Ubuntu LTS release covers packages that reside in the Main Ubuntu repository for a period of five years.
+      </p>
+      <p>
+        For continued security beyond the standard five-year maintenance period, Ubuntu Pro delivers security maintenance to a wide range of binary packages that are commonly used in cloud and server workloads beyond the standard support. Additionally, Ubuntu Pro also covers packages in the Ubuntu Universe repository.
+      </p>
+    {%- endif -%}
+
+    {%- if slot == "list_item_title_1" -%}
+      <h3 class="p-heading--5">Supported kernels</h3>
+    {%- endif -%}
+
+    {%- if slot == "list_item_description_1" -%}
+      <p>
+        For continued Linux kernel security, Ubuntu Pro for Ubuntu 22.04 LTS includes support for the following versions:
+      </p>
+      <table aria-label="Ubuntu releases and their associated kernel version">
+        <thead>
+          <tr>
+            <th>Ubuntu release</th>
+            <th>Kernel Version</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Ubuntu 22.04 LTS</th>
+            <td>5.15 (GA)</td>
+          </tr>
+          <tr>
+            <th>Ubuntu 22.04 LTS</th>
+            <td>6.8 (HWE)</td>
+          </tr>
+        </tbody>
+      </table>
+    {%- endif -%}
+
+    {%- if slot == "list_item_title_2" -%}
+      <h3 class="p-heading--5">Infrastructure packages</h3>
+    {%- endif -%}
+
+    {%- if slot == "list_item_description_2" -%}
+      <p>
+        For Ubuntu 22.04 LTS Canonical provides extended security maintenance to all binary packages that reside in the Ubuntu Main Repository.
+      </p>
+    {%- endif -%}
+
+    {%- if slot == "list_item_title_3" -%}
+      <h3 class="p-heading--5">Application packages</h3>
+    {%- endif -%}
+
+    {%- if slot == "list_item_description_3" -%}
+      <p>
+        Canonical provides application extended security maintenance to the binary packages that reside in Main and Universe.
+      </p>
+      <p>A few commonly-used packages include:</p>
+      <hr class="p-rule--muted u-no-margin--bottom" />
+      <ul class="p-list--divided">
+        <li class="p-list__item is-ticked">PostgreSQL - 14</li>
+        <li class="p-list__item is-ticked">PHP 8.1.2</li>
+        <li class="p-list__item is-ticked">Ruby - 3.0</li>
+        <li class="p-list__item is-ticked">OpenSSL 3.0</li>
+      </ul>
+    {%- endif -%}
+  {%- endcall -%}
+
+  {% call(slot) vf_quote_wrapper(
+    title_text="What our customers say",
+    quote_size="small",
+    quote_text="ESM literally saved our lives. It's allowing us to upgrade from 14.04 LTS at our own pace. It's taken the pressure off, and it also means we can tackle the Ubuntu upgrades at the same time as we roll out the new version of our platform.",
+    citation_source_name_text="Zivago Lee",
+    citation_source_title_text="Director of DevOps Engineering, Interana",
+    is_shallow=True
+  ) -%}
+
+    {%- if slot == "cta" -%}
+      <a href="/engage/interana-casestudy">Read the case study&nbsp;›</a>
+    {%- endif -%}
+
+  {% endcall -%}
+
+  {% call(slot) vf_quote_wrapper(
+    quote_size="small",
+    quote_text="ESM has given us the space to plan what comes next. It's helping us get into a position where we can have a more sustainable infrastructure.",
+    citation_source_name_text="Andy Parker",
+    citation_source_title_text="Engineering Manager, TIM"
+  ) -%}
+
+    {%- if slot == "cta" -%}
+      <a href="/engage/case-study-acuris">Read the case study&nbsp;›</a>
+    {%- endif -%}
+
+  {% endcall -%}
+
+  {% call(slot) vf_cta_section(
+    title_text="If you need advice on the best path for your company:",
+    variant="default",
+    layout="100",
+    blocks=[
+      {
+        "type": "cta",
+        "item": {
+          "type": "html",
+          "content": "<a href='/security/esm#get-in-touch'>Get in touch&nbsp;&rsaquo;</a>"
+        }
+      }
+    ]
+  ) -%}
+  {% endcall -%}
+
+{% endblock content %}

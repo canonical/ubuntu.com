@@ -2,11 +2,50 @@ import unittest
 import os
 import json
 import sentry_sdk
+from requests import HTTPError, Response
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlparse
 
 from webapp.app import app
+from webapp.marketo import MarketoAPI
 from tests.helpers import MarketoFormTestCase
+
+# Empty honeypot fields, as rendered by every form
+HONEYPOTS = {"name": "", "website": ""}
+
+
+class TestMarketoAPI(unittest.TestCase):
+    def setUp(self):
+        self.session = Mock(headers={})
+        self.api = MarketoAPI(
+            "https://example.com", "client-id", "dummy-secret", self.session
+        )
+
+    def test_identity_error_names_status_but_not_credentials(self):
+        response = Response()
+        response.status_code = 401
+        response.url = "https://example.com/token?client_secret=dummy-secret"
+        self.session.get.return_value = response
+        with self.assertRaisesRegex(HTTPError, "Marketo identity.*401") as err:
+            self.api.submit_form({})
+        self.assertNotIn(self.api.client_secret, str(err.exception))
+
+    def test_http_error_surfaces_before_json_parsing_even_after_retry(self):
+        self.api.token = "expired"
+        auth = self.session.get.return_value
+        auth.status_code = 200
+        auth.json.return_value = {"access_token": "new"}
+        unavailable = Response()
+        unavailable.status_code = 503
+        for initial_status in (503, 401, 403):
+            with self.subTest(initial_status=initial_status):
+                responses = [unavailable]
+                if initial_status != 503:
+                    responses.insert(0, Mock(status_code=initial_status))
+                self.session.request.side_effect = responses
+                with self.assertRaises(HTTPError) as err:
+                    self.api.submit_form({})
+                self.assertIs(err.exception.response, unavailable)
 
 
 class TestFormGenerator(MarketoFormTestCase):
@@ -247,8 +286,12 @@ class TestMarketoSubmit(unittest.TestCase):
             "webapp.views.marketo_sentry_report"
         ) as mock_sentry:
             mock_submit.side_effect = [
-                self._mock_response(payload_response),
-                self._mock_response(enrichment_response),
+                (
+                    body
+                    if isinstance(body, Exception)
+                    else self._mock_response(body)
+                )
+                for body in (payload_response, enrichment_response)
             ]
             http_response = self.client.post(
                 "/marketo/submit",
@@ -256,6 +299,7 @@ class TestMarketoSubmit(unittest.TestCase):
                     "formid": "1234",
                     "email": "test@example.com",
                     "firstName": "Test",
+                    **HONEYPOTS,
                 },
             )
         return http_response, mock_sentry
@@ -327,6 +371,16 @@ class TestMarketoSubmit(unittest.TestCase):
         self.assertEqual(http_response.status_code, 302)
         self.assertIn("contact-form-fail", http_response.headers["Location"])
 
+    def test_enrichment_http_error_reports_one_exception_and_redirects(self):
+        error = HTTPError("503 Service Unavailable")
+        response, report = self._submit(
+            {"success": True, "result": [{"status": "created"}]}, error
+        )
+        report.assert_called_once()
+        self.assertIs(report.call_args.kwargs["exception"], error)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("contact-form-fail", response.headers["Location"])
+
     def test_html_injection_attempt_blocked_without_marketo_call(self):
         """
         A submission containing HTML markup (detected structurally via
@@ -347,6 +401,7 @@ class TestMarketoSubmit(unittest.TestCase):
                     "email": "test@example.com",
                     "firstName": "Test",
                     "Comments_from_lead__c": "<svg onload=alert(1)>",
+                    **HONEYPOTS,
                 },
             )
         mock_submit.assert_not_called()
@@ -373,12 +428,150 @@ class TestMarketoSubmit(unittest.TestCase):
                     "email": "test@example.com",
                     "firstName": "Test",
                     "Comments_from_lead__c": "../../../etc/passwd",
+                    **HONEYPOTS,
                 },
             )
         mock_submit.assert_not_called()
         mock_sentry.assert_not_called()
         self.assertEqual(http_response.status_code, 302)
         self.assertIn("contact-form-fail", http_response.headers["Location"])
+
+    def _post(self, form_id="1234", user_agent=None, honeypots=None):
+        # A honeypot set to None is omitted from the request entirely
+        fields = {**HONEYPOTS, **(honeypots or {})}
+        fields = {k: v for k, v in fields.items() if v is not None}
+        headers = {"User-Agent": user_agent} if user_agent else {}
+        with patch(
+            "webapp.views.marketo_api.submit_form"
+        ) as mock_submit, patch("webapp.views.marketo_sentry_report"):
+            mock_submit.side_effect = [
+                self._mock_response(
+                    {"success": True, "result": [{"status": "created"}]}
+                ),
+                self._mock_response({"success": True}),
+            ]
+            http_response = self.client.post(
+                "/marketo/submit",
+                headers=headers,
+                data={
+                    "formid": form_id,
+                    "email": "test@example.com",
+                    "firstName": "Test",
+                    **fields,
+                },
+            )
+        return http_response, mock_submit
+
+    def test_scripted_user_agent_blocked_without_marketo_call(self):
+        """
+        Requests from HTTP libraries / CLI clients are rejected before
+        anything is sent to Marketo, regardless of casing.
+        """
+        for user_agent in (
+            "python-requests/2.34.2",
+            "Python-Requests/2.31.0",
+            "curl/8.4.0",
+            "Go-http-client/1.1",
+            "Python/3.11 aiohttp/3.9.1",
+        ):
+            with self.subTest(user_agent=user_agent):
+                http_response, mock_submit = self._post(user_agent=user_agent)
+                mock_submit.assert_not_called()
+                self.assertEqual(http_response.status_code, 400)
+
+    def test_browser_user_agent_not_blocked(self):
+        http_response, mock_submit = self._post(
+            user_agent=(
+                "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:130.0) "
+                "Gecko/20100101 Firefox/130.0"
+            )
+        )
+        mock_submit.assert_called()
+        self.assertEqual(http_response.status_code, 302)
+
+    # TODO: Uncomment once missing honeypot submissions are blocked again
+    # after phased deployment (see webapp/views.py)
+    # def test_missing_honeypot_rejected(self):
+    #     """
+    #     Every form renders the honeypot fields, so submissions that omit
+    #     either one, as direct scripted posts do, are rejected.
+    #     """
+    #     for form_id in ("1234", "2639"):
+    #         for honeypots in (
+    #             {"name": None, "website": None},
+    #             {"name": None},
+    #             {"website": None},
+    #         ):
+    #             with self.subTest(form_id=form_id, honeypots=honeypots):
+    #                 http_response, mock_submit = self._post(
+    #                     form_id, honeypots=honeypots
+    #                 )
+    #                 mock_submit.assert_not_called()
+    #                 self.assertEqual(http_response.status_code, 400)
+
+    # def test_missing_honeypot_reported_to_sentry(self):
+    #     for honeypots, missing in (
+    #         ({"name": None, "website": None}, ["name", "website"]),
+    #         ({"name": None}, ["name"]),
+    #         ({"website": None}, ["website"]),
+    #     ):
+    #         with self.subTest(honeypots=honeypots):
+    #             fields = {**HONEYPOTS, **honeypots}
+    #             with patch(
+    #                 "webapp.views.marketo_api.submit_form"
+    #             ) as mock_submit, patch(
+    #                 "webapp.views.marketo_sentry_report"
+    #             ) as mock_sentry:
+    #                 http_response = self.client.post(
+    #                     "/marketo/submit",
+    #                     data={
+    #                         "formid": "1234",
+    #                         **{
+    #                             k: v
+    #                             for k, v in fields.items()
+    #                             if v is not None
+    #                         },
+    #                     },
+    #                 )
+    #             mock_submit.assert_not_called()
+    #             self.assertEqual(http_response.status_code, 400)
+    #             mock_sentry.assert_called_once()
+    #             self.assertEqual(
+    #                 mock_sentry.call_args.kwargs["missing_fields"], missing
+    #             )
+    #             self.assertEqual(
+    #                 mock_sentry.call_args.kwargs["form_id"], "1234"
+    #             )
+
+    def test_filled_honeypot_not_reported_to_sentry(self):
+        with patch("webapp.views.marketo_sentry_report") as mock_sentry:
+            http_response = self.client.post(
+                "/marketo/submit",
+                data={"formid": "1234", "name": "bot", "website": "spam"},
+            )
+        self.assertEqual(http_response.status_code, 400)
+        mock_sentry.assert_not_called()
+
+    def test_filled_honeypot_rejected(self):
+        for honeypots in (
+            {"name": "bot"},
+            {"website": "http://spam"},
+            {"name": "bot", "website": "http://spam"},
+        ):
+            with self.subTest(honeypots=honeypots):
+                http_response, mock_submit = self._post(honeypots=honeypots)
+                mock_submit.assert_not_called()
+                self.assertEqual(http_response.status_code, 400)
+
+    def test_empty_honeypot_accepted_and_not_forwarded(self):
+        http_response, mock_submit = self._post()
+        mock_submit.assert_called()
+        self.assertEqual(http_response.status_code, 302)
+        lead_fields = mock_submit.call_args_list[0].args[0]["input"][0][
+            "leadFormFields"
+        ]
+        self.assertNotIn("name", lead_fields)
+        self.assertNotIn("website", lead_fields)
 
     def test_thankyoumessage_html_not_blocked(self):
         """
@@ -407,6 +600,7 @@ class TestMarketoSubmit(unittest.TestCase):
                     "thankyoumessage": (
                         "<p>Thanks for <strong>subscribing</strong>!</p>"
                     ),
+                    **HONEYPOTS,
                 },
             )
         mock_submit.assert_called()
@@ -452,6 +646,7 @@ class TestMarketoSubmit(unittest.TestCase):
             "formid": "1234",
             "email": "test@example.com",
             "firstName": "Test",
+            **HONEYPOTS,
         }
         data.update(extra_data)
         if cookie:

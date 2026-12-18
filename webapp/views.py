@@ -36,7 +36,7 @@ from canonicalwebteam.search.models import get_search_results
 from canonicalwebteam.search.views import NoAPIKeyError
 from canonicalwebteam.directory_parser import generate_sitemap
 from geolite2 import geolite2
-from markupsafe import Markup
+from markupsafe import escape
 from requests import Session
 from requests.exceptions import HTTPError, RequestException
 from werkzeug.exceptions import BadRequest, ServiceUnavailable
@@ -46,9 +46,10 @@ from flask.views import View
 # Local
 from webapp.login import user_info
 from webapp.marketo import MarketoAPI
-from webapp.utils import format_community_event_time
+from webapp.utils import format_community_event_time, safe_redirect_url
 from webapp.constants import (
     ENGAGE_UI_TRANSLATIONS,
+    MARKETO_BLOCKED_USER_AGENT_PREFIXES,
     MARKETO_INJECTION_PATTERNS,
     MARKETO_NON_LEAD_FIELDS,
 )
@@ -989,6 +990,26 @@ class BlogCustomTopic(BlogView):
         return flask.render_template(f"blog/topics/{slug}.html", **context)
 
 
+def strip_xml_stylesheets(xml):
+    """
+    Remove <?xml-stylesheet ...?> instructions from a sitemap. Uses plain
+    string search rather than a backtracking regex to stay linear-time.
+    """
+    parts = []
+    pos = 0
+    while True:
+        start = xml.find("<?xml-stylesheet", pos)
+        if start == -1:
+            break
+        end = xml.find("?>", start)
+        if end == -1:
+            break
+        parts.append(xml[pos:start])
+        pos = end + len("?>")
+    parts.append(xml[pos:])
+    return "".join(parts)
+
+
 class BlogSitemapIndex(BlogView):
     def dispatch_request(self):
         response = session.get(
@@ -999,11 +1020,9 @@ class BlogSitemapIndex(BlogView):
             "https://admin.insights.ubuntu.com/",
             "https://ubuntu.com/blog/sitemap/",
         )
-        xml = re.sub(r"<\?xml-stylesheet.*\?>", "", xml)
+        xml = strip_xml_stylesheets(xml)
 
-        response = flask.make_response(xml)
-        response.headers["Content-Type"] = "application/xml"
-        return response
+        return flask.Response(xml, content_type="application/xml")
 
 
 class BlogSitemapPage(BlogView):
@@ -1016,11 +1035,9 @@ class BlogSitemapPage(BlogView):
         xml = response.text.replace(
             "https://admin.insights.ubuntu.com/", "https://ubuntu.com/blog/"
         )
-        xml = re.sub(r"<\?xml-stylesheet.*\?>", "", xml)
+        xml = strip_xml_stylesheets(xml)
 
-        response = flask.make_response(xml)
-        response.headers["Content-Type"] = "application/xml"
-        return response
+        return flask.Response(xml, content_type="application/xml")
 
 
 class RoboticsDocsSitemapIndex(View):
@@ -1039,11 +1056,9 @@ class RoboticsDocsSitemapIndex(View):
             "https://canonical-robotics.readthedocs-hosted.com/en/latest/",
             "https://ubuntu.com/robotics/docs/",
         )
-        xml = re.sub(r"<\?xml-stylesheet.*\?>", "", xml)
+        xml = strip_xml_stylesheets(xml)
 
-        response = flask.make_response(xml)
-        response.headers["Content-Type"] = "application/xml"
-        return response
+        return flask.Response(xml, content_type="application/xml")
 
 
 def sitemap_index():
@@ -1171,10 +1186,10 @@ def get_marketo_required_fields(form_id):
 
     try:
         data = marketo_api.get_form_fields(form_id).json()
-    except Exception:
+    except Exception as error:
         marketo_sentry_report(
             "Failed to fetch Marketo form field definitions",
-            exception=True,
+            exception=error,
             form_id=form_id,
         )
         return cached[1] if cached else {}
@@ -1196,6 +1211,10 @@ def get_marketo_required_fields(form_id):
 
 
 def marketo_submit():
+    user_agent = flask.request.headers.get("User-Agent", "").strip().lower()
+    if user_agent.startswith(MARKETO_BLOCKED_USER_AGENT_PREFIXES):
+        raise BadRequest("Unsupported client")
+
     form_fields = {}
     for key in flask.request.form:
         # Skip keys that start with '_radio_' to avoid marketo errors
@@ -1208,26 +1227,42 @@ def marketo_submit():
             if "utm_content" in form_fields:
                 form_fields["utmcontent"] = form_fields.pop("utm_content")
 
-    # Check honeypot values are not set
-    # There is logically difference between None and empty string here.
-    # 1. The first if check, we are working with a form that contains honeypots
-    # 2. The second that checks for empty string is actually testing if the
-    # honeypots have been triggered
-
     honeypot_name = flask.request.form.get("name")
     honeypot_website = flask.request.form.get("website")
 
+    # Reject submissions with missing honeypot fields (scripted submission)
+    if honeypot_name is None or honeypot_website is None:
+        # Real browsers always send these fields, so a miss may mean a
+        # legitimate form is broken
+        marketo_sentry_report(
+            "Marketo submission missing honeypot fields",
+            form_id=flask.request.form.get("formid"),
+            missing_fields=[
+                field
+                for field, value in (
+                    ("name", honeypot_name),
+                    ("website", honeypot_website),
+                )
+                if value is None
+            ],
+            user_agent=flask.request.headers.get("User-Agent"),
+            referrer=flask.request.referrer,
+        )
+        # TODO: Remove comment and block submissions after phased deployment
+        # raise BadRequest("Missing honeypot fields (name, website)")
+
+    # TODO: Remove first check after phased deployment
+    # it should fall under scripted submission check
     if honeypot_name is not None and honeypot_website is not None:
+        # Check honeypot values are not set (bot submissions)
         if honeypot_name != "" or honeypot_website != "":
             raise BadRequest("Unexpected honeypot fields (name, website)")
-        else:
-            form_fields.pop("website", None)
-            form_fields.pop("name", None)
 
-    referrer = (
-        flask.request.referrer
-        if flask.request.referrer
-        else "https://ubuntu.com"
+    form_fields.pop("website", None)
+    form_fields.pop("name", None)
+
+    referrer = safe_redirect_url(
+        flask.request.referrer, default="https://ubuntu.com"
     )
 
     # Drop submissions that look like script/command injection probes
@@ -1455,10 +1490,10 @@ def marketo_submit():
                 400,
             )
 
-    except Exception:
+    except Exception as error:
         marketo_sentry_report(
-            "Marketo form submission failed with Exception",
-            exception=True,
+            "Marketo form submission failed",
+            exception=error,
             payload=payload,
             enrichment_fields=enrichment_fields,
         )
@@ -1471,18 +1506,14 @@ def marketo_submit():
         )
 
     # Send enrichment data
+    enrichment_error = None
     enrichment_submission = {"success": False}
     try:
         enrichment_submission = marketo_api.submit_form(
             enriched_payload
         ).json()
-    except Exception:
-        marketo_sentry_report(
-            "Marketo enrichment form submission failed with Exception",
-            exception=True,
-            enriched_payload=enriched_payload,
-            payload=payload,
-        )
+    except Exception as error:
+        enrichment_error = error
 
     # Skipped payload means Marketo rejected the submission
     # API-level success does not mean the submission was successful
@@ -1507,18 +1538,23 @@ def marketo_submit():
             if return_url.startswith("http://") or return_url.startswith(
                 "https://"
             ):
-                return flask.redirect(return_url)
+                return flask.redirect(
+                    safe_redirect_url(return_url, default=referrer)
+                )
 
             if referrer:
                 parsed_return_url = urlparse(return_url)
                 parsed_referrer = urlparse(referrer)
 
                 return flask.redirect(
-                    f"{parsed_referrer.scheme}://{parsed_referrer.netloc}"
-                    f"{parsed_return_url.path}#{parsed_return_url.fragment}"
+                    safe_redirect_url(
+                        f"{parsed_referrer.scheme}://{parsed_referrer.netloc}"
+                        f"{parsed_return_url.path}"
+                        f"#{parsed_return_url.fragment}"
+                    )
                 )
 
-            return flask.redirect(return_url)
+            return flask.redirect(safe_redirect_url(return_url))
     else:
 
         # Both payload and enrichment submissions failed
@@ -1557,6 +1593,7 @@ def marketo_submit():
 
         marketo_sentry_report(
             sentry_message,
+            exception=enrichment_error,
             payload=payload,
             response=data,
             enriched_payload=enriched_payload,
@@ -1570,8 +1607,10 @@ def marketo_submit():
             parsed_return_url = urlparse(return_url)
             parsed_referrer = urlparse(referrer)
             return flask.redirect(
-                f"{parsed_referrer.scheme}://{parsed_referrer.netloc}"
-                f"{parsed_return_url.path}#contact-form-fail"
+                safe_redirect_url(
+                    f"{parsed_referrer.scheme}://{parsed_referrer.netloc}"
+                    f"{parsed_return_url.path}#contact-form-fail"
+                )
             )
         return flask.redirect("/#contact-form-fail")
 
@@ -1583,23 +1622,21 @@ def marketo_submit():
     return flask.redirect("/thank-you")
 
 
-def marketo_sentry_report(message, exception=False, **extras):
+def marketo_sentry_report(message, exception=None, **extras):
     """
     Report a Marketo event to Sentry, attaching any keyword arguments as extra
     context (e.g. payload=payload, response=data).
 
-    Pass ``exception=True`` when calling from within an ``except`` block to
-    capture the active exception (preserving its traceback) with ``message``
-    attached as extra context. Otherwise the human-readable ``message`` is
-    captured directly.
+    Pass the exception to preserve its traceback, even when reporting after
+    the ``except`` block. Otherwise capture the message directly.
     """
-    with sentry_sdk.push_scope() as scope:
+    with sentry_sdk.new_scope() as scope:
         for key, value in extras.items():
             scope.set_extra(key, value)
 
-        if exception:
+        if exception is not None:
             scope.set_extra("message", message)
-            sentry_sdk.capture_exception()
+            sentry_sdk.capture_exception(exception)
         else:
             sentry_sdk.capture_message(message, level="error")
 
@@ -1677,11 +1714,13 @@ def subscription_centre():
         if not return_url:
             subscription_centre_submit(sfdcLeadId, False)
             return flask.redirect(
-                f"{flask.request.path}?id={sfdcLeadId}#updated"
+                safe_redirect_url(
+                    f"{flask.request.path}?id={sfdcLeadId}#updated"
+                )
             )
         else:
             subscription_centre_submit(sfdcLeadId, True)
-            return flask.redirect(f"/{return_url}")
+            return flask.redirect(safe_redirect_url(f"/{return_url}"))
 
     with open("subscriptions.yaml", encoding="utf-8") as subscriptions:
         subscriptions = yaml.safe_load(subscriptions)
@@ -2150,7 +2189,7 @@ def build_ubuntu_weekly_newsletter(ubuntu_weekly_newsletter):
     return display_ubuntu_weekly_newsletter
 
 
-# Topic filters on /community/developer-diaries: an article matches a topic
+# Topic filters on /developer-diaries: an article matches a topic
 # when it has any of the topic's Discourse tags
 DEVELOPER_DIARIES_TOPICS = [
     {"name": "Snaps", "slug": "snaps", "tags": ["snap", "snapcraft"]},
@@ -2207,17 +2246,10 @@ def build_developer_diaries_index(developer_diaries):
                 article["tags"]
             )
             if article["author"]:
-                article["author_html"] = str(
-                    Markup(
-                        '<a class="p-content-card__author-link" '
-                        'href="{}">{}</a>'
-                    ).format(
-                        article["author"]["url"], article["author"]["name"]
-                    )
-                )
+                article["author_name"] = str(escape(article["author"]["name"]))
 
         return flask.render_template(
-            "community/developer-diaries/index.html",
+            "developer-diaries/index.html",
             articles=articles,
             topics=DEVELOPER_DIARIES_TOPICS,
             selected_topics=selected_topics,
@@ -2238,7 +2270,7 @@ def build_developer_diaries_article(developer_diaries):
         article["tag_names"] = _developer_diaries_tag_names(article["tags"])
 
         return flask.render_template(
-            "community/developer-diaries/article.html", article=article
+            "developer-diaries/article.html", article=article
         )
 
     return developer_diaries_article
@@ -2650,6 +2682,8 @@ def google_ads_verification():
     Serve the Google Ads account-access verification token from the domain
     root. Google fetches /Google-Ads.txt directly and does not reliably
     follow redirects, so this is served in place via a dedicated route.
+    Keep the backing file blank when there is no active access request to
+    avoid publishing an outdated instruction.
     """
     return flask.send_from_directory(
         flask.current_app.static_folder, "files/Google-Ads.txt"
