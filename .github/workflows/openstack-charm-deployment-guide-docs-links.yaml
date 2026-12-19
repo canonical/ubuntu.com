@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -22,7 +22,7 @@ jobs:
         run: bash scripts/install-lychee.sh
 
       - name: Restore the link cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .lycheecache
           key: lychee-openstack-charm-deployment-guide-docs-links-${{ github.run_id }}
@@ -33,7 +33,7 @@ jobs:
 
       - name: Save the link cache
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .lycheecache
           key: lychee-openstack-charm-deployment-guide-docs-links-${{ github.run_id }}
