@@ -104,4 +104,10 @@ The API, even though it's hosted on ubuntu.com at ubuntu.com/security/cves.json 
 
 ### Pro
 
-**To be completed** by @jpmartinspt.
+The [Pro pricing page](templates/pricing/pro.html) fetches public, active,
+annual USD listings from the `canonical-ua` marketplace on `CONTRACTS_API_URL`,
+the same catalog used by checkout. The [pricing table data](templates/pricing/shared/_pro-pricing-data.html)
+maps plan and support options to Contracts product IDs, not prices. If a
+listing is unavailable, the page displays “Price unavailable” rather than
+quoting an old price. Free plans and services not sold through this marketplace
+remain in the table data.
