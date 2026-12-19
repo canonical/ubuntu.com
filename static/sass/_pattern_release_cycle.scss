@@ -261,7 +261,18 @@
     background-color: transparent !important;
     position: relative;
 
-    .p-tooltip__message {
+    &.is-tooltip-closed {
+      .p-tooltip__message {
+        display: none !important;
+      }
+
+      &:hover .p-tooltip__message,
+      &:focus-within .p-tooltip__message {
+        display: none !important;
+      }
+    }
+
+    &:not(.is-detached):not(.p-in-page-navigation__item) .p-tooltip__message {
       // Remove tooltip arrow
       &::before {
         content: none;
@@ -273,6 +284,8 @@
       position: absolute;
       top: 50%;
       left: 100%;
+      right: auto;
+      bottom: auto;
       transform: translate(0.5rem, -4%);
       max-width: min(18rem, calc(100vw - 2rem));
 
@@ -314,17 +327,6 @@
         &:hover {
           opacity: 1;
         }
-      }
-    }
-
-    &.is-tooltip-closed {
-      .p-tooltip__message {
-        display: none !important;
-      }
-
-      &:hover .p-tooltip__message,
-      &:focus-within .p-tooltip__message {
-        display: none !important;
       }
     }
   }
