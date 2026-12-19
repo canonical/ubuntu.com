@@ -117,6 +117,17 @@ class TestRoutes(VCRTestCase):
         Check download thank-you pages have ISOs in them
         """
 
+        desktop_index_response = self.client.get("/download/desktop")
+        self.assertEqual(desktop_index_response.status_code, 200)
+        self.assertIn(
+            b"Need the previous LTS?",
+            desktop_index_response.data,
+        )
+        self.assertIn(
+            b"https://releases.ubuntu.com/24.04/",
+            desktop_index_response.data,
+        )
+
         desktop_response = self.client.get(
             "/download/desktop/thank-you?version=20.04&architecture=amd64"
         )
