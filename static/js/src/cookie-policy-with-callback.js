@@ -21,23 +21,66 @@ function watchCookieBanner() {
   }).observe(document.body, { childList: true });
 }
 
-if (document.body) {
-  watchCookieBanner();
-} else {
-  document.addEventListener("DOMContentLoaded", watchCookieBanner);
+const FALLBACK_MESSAGE_ID = "cookie-policy-fallback-message";
+const FALLBACK_MESSAGE =
+  "Tracker settings are unavailable because the cookie manager could not load. Your browser or an extension may be blocking it.";
+
+function setupUnavailableFallback() {
+  const revokeTriggers = document.querySelectorAll(".js-revoke-cookie-manager");
+
+  revokeTriggers.forEach((trigger) => {
+    let message = document.getElementById(FALLBACK_MESSAGE_ID);
+    if (!message) {
+      message = document.createElement("p");
+      message.id = FALLBACK_MESSAGE_ID;
+      message.setAttribute("role", "status");
+      message.setAttribute("aria-live", "polite");
+      message.className = "u-no-margin--bottom";
+
+      const container = trigger.closest("ul, nav") || trigger.parentNode;
+      if (container && container.parentNode) {
+        container.insertAdjacentElement("afterend", message);
+      } else {
+        document.body.appendChild(message);
+      }
+    }
+
+    trigger.setAttribute("aria-describedby", FALLBACK_MESSAGE_ID);
+
+    trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+      message.textContent = FALLBACK_MESSAGE;
+    });
+  });
 }
 
 const getCookie = (targetCookie) =>
   document.cookie.match(new RegExp("(^| )" + targetCookie + "=([^;]+)"));
 let cookieAcceptanceValue = getCookie("_cookies_accepted");
+const hasCookiePolicy =
+  typeof cpNs !== "undefined" &&
+  cpNs !== null &&
+  typeof cpNs.cookiePolicy === "function";
 
-if (!cookieAcceptanceValue) {
-  cpNs.cookiePolicy(setUserId);
+if (hasCookiePolicy) {
+  if (document.body) {
+    watchCookieBanner();
+  } else {
+    document.addEventListener("DOMContentLoaded", watchCookieBanner);
+  }
+
+  if (!cookieAcceptanceValue) {
+    cpNs.cookiePolicy(setUserId);
+  } else {
+    setUserId();
+    cpNs.cookiePolicy();
+  }
+  setUtms();
+} else if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", setupUnavailableFallback);
 } else {
-  setUserId();
-  cpNs.cookiePolicy();
+  setupUnavailableFallback();
 }
-setUtms();
 
 function setUserId() {
   cookieAcceptanceValue = getCookie("_cookies_accepted");
